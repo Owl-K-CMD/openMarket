@@ -1,0 +1,76 @@
+import axios from 'axios';
+
+const API_URL = 'http://localhost:3000/api/commodity';
+
+
+const getCommodities = async () => {
+  try {
+    const response = await axios.get(API_URL);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching commodities:', error);
+    throw error;
+  }
+};
+
+
+const getCommodityById = async (id) => {
+  try {
+    const response = await axios.get(`${API_URL}/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching commodity:', error);
+    throw error;
+  }
+};
+
+const getCommoditiesByVendor = async (vendorId) => {
+  try {
+    const response = await axios.get(`${API_URL}/vendor/${vendorId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching commodities by vendor:', error);
+    throw error;
+  }
+};
+
+const getCommoditiesByCategory = async (categoryId) => {
+  try {
+    const response = await axios.get(`${API_URL}/category/${categoryId}`);
+    return response.data;
+  } catch (error) {
+    console.error('Error fetching commodities by category:', error);
+    throw error;
+  }
+};
+
+const addCommodity = async (commodityData) => {
+  try {
+    const response = await axios.post(`${API_URL}/addCommodity`, commodityData,
+      {
+      headers: {
+        "Content-Type": "multipart/form-data"
+      }
+    }
+    );
+    return response;
+  } catch (error) {
+    console.error('Error adding commodity:', error);
+    throw error;
+  }
+};
+
+
+const deleteCommodity = async (id) => {
+  try {
+    await axios.delete(`${API_URL}/${id}`);
+  } catch (error) {
+    console.error('Error deleting commodity:', error);
+    throw error;
+  }
+};
+
+export default {
+  getCommodities, addCommodity,
+  deleteCommodity, getCommodityById, getCommoditiesByVendor, getCommoditiesByCategory
+};

@@ -1,0 +1,14 @@
+services:
+  app:                    # The name of the service, can be anything
+    image: express-server # Declares which image to use
+    build: .              # Declares where to build if image is not found
+    ports:                # Declares the ports to publish
+      - 3000:3000
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    command: npm start
+#  mongo:                  # The name of the service, can be anything
+#    image: mongo:4.4          # Declares which image to use
+#    ports:                # Declares the ports to publish
+#      - 27017:27017

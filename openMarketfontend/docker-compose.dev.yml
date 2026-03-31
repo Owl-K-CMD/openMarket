@@ -1,0 +1,25 @@
+#services:
+#  app:
+#    image: open-marketfrontend
+#    build:
+#      context: .
+#      dockerfile: Dockerfile
+#    volumes:
+#      - ./:/usr/src/app
+#    ports:
+#      - 3210:5173
+#    container_name: open-marketfrontend
+
+#  debug-helper:
+#    image: busybox
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    container_name: openmarket-frontend-dev
+    volumes:
+      - .:/usr/src/app
+      - /usr/src/app/node_modules
+    ports:
+      - "5173:5173"
