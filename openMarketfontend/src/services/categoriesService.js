@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_URL = 'http://localhost:3000/api/category/categories';
+const API_URL = `${import.meta.env.VITE_API_URL}/api/category/categories`;
 
 export const getCategories = async () => {
     try {

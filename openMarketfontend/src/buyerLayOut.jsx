@@ -78,7 +78,7 @@ const BuyerLayOut = () => {
         <Divider />
 
         <Box sx={{ display:'flex', alignItems:'center' }}>
-          <Box sx={{ display:'flex', alignItems:'center', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',   }}>
+          <Box sx={{ display:'flex', flexDirection: 'column', justifyContent: 'center', alignItems: 'center',   }}>
           <Typography variant="h5" sx={{ color: 'linear-gradient(to right, rgb(100, 100, 150), rgb(40, 50, 50,))',
             whiteSpace: 'nowrap', fontWeight: 'bold' }}>
             Open Market

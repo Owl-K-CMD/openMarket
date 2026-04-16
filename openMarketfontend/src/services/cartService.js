@@ -1,7 +1,6 @@
 import axios from 'axios'
 
-const API_URL = 'http://localhost:3000/api/cart'
-const API_URL_DELETE = 'http://localhost:3000/api/cart'
+const API_URL = `${import.meta.env.VITE_API_URL}/api/cart`
 
 const getCartByClient = async(client) => {
   try{
@@ -47,7 +46,7 @@ const checkout = async (clientId) => {
 };
 
 const deleteCart = async(id) => {
-  const response = await axios.delete(`${API_URL_DELETE}/deleteById/${id}`,)
+  const response = await axios.delete(`${API_URL}/deleteById/${id}`,)
   return response
 
   }
