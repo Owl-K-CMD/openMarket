@@ -3,7 +3,7 @@
 /**
  * Module dependencies.
  */
-
+var setupWebSocket = require('../webSocketHandle');
 var app = require('../app');
 var debug = require('debug')('openmarketbackend:server');
 var http = require('http');
@@ -20,6 +20,7 @@ app.set('port', port);
  */
 
 var server = http.createServer(app);
+setupWebSocket(server);
 
 /**
  * Listen on provided port, on all network interfaces.

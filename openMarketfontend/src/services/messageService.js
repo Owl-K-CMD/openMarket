@@ -4,7 +4,7 @@ const API_URL = 'http://localhost:3000/api/messages'
 
 const getMessagesByConversationId = async (conversationId) => {
   try {
-    const response = await axios.get(`${API_URL}/getMessageByConversation/${conversationId}`)
+    const response = await axios.get(`${API_URL}/getMessagesByConversation/${conversationId}`)
     return response.data
   } catch (error) {
     console.error('Error fetching messages by conversation ID:', error)
@@ -32,6 +32,11 @@ const getMessagesByVendorId = async (vendorId) => {
   }
 }
 
+const getUnreadCounts = async (id, model) => {
+  const res = await axios.get(`${API_URL}/unreadCounts/${id}/${model}`);
+  return res.data;
+};
+
 const sendMessage = async (messageData) => {
   try {
     const response = await axios.post(`${API_URL}/sendMessage`, messageData)
@@ -46,7 +51,8 @@ const messageService = {
   getMessagesByConversationId,
   getMessagesByClientId,
   getMessagesByVendorId,
-  sendMessage
+  sendMessage,
+  getUnreadCounts
 }
 
 export default messageService

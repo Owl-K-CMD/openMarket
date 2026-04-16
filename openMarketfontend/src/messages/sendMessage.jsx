@@ -1,11 +1,15 @@
 import React, {useContext} from 'react'
-import { TextField, Box, Typography, Grid, Button } from '@mui/material'
+import { TextField, Box, Button } from '@mui/material'
+import SendIcon from '@mui/icons-material/Send';
 import { ClientAuthContext } from '../context/clientAuthContext'
+import { useUnread } from '../context/unReadedMessageContext';
 import messageService from '../services/messageService'
+import { socket } from '../socket'
 
 
 const SendMessage = ({vendorId, commodityId}) => {
   const { client } = useContext(ClientAuthContext)
+  const { setUnreadCounts } = useUnread();
   const [text, setText] = React.useState('')
   const [messageData, setMessageData] = React.useState({
     senderId: client ? client.id : null,
@@ -22,13 +26,6 @@ const SendMessage = ({vendorId, commodityId}) => {
     }
   }, [vendorId])
 
-  const handleChange = (e) => {
-    const { name, value } = e.target
-    setMessageData(prev => ({
-      ...prev,
-      [name]: value
-    }))
-  }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -47,10 +44,17 @@ const SendMessage = ({vendorId, commodityId}) => {
         commodity: commodityId
       }
 
-      const response = await messageService.sendMessage(payload)
+      const conversationId = `${client.id}_${vendorId}`;
+      const response = //await messageService.sendMessage(payload)
+      socket.emit("sendMessage", payload)
 
-      console.log("Message sent:", response)
+                setUnreadCounts(prev => ({
+        ...prev,
+        [conversationId]: 0
+      }));
+
       setText('')
+
     } catch (error) {
       console.error(error)
       if (error.response && error.response.data && error.response.data.message) {
@@ -60,8 +64,8 @@ const SendMessage = ({vendorId, commodityId}) => {
   }
   return (
     <Box>
-      <Typography variant="h4">Send a Message</Typography>
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit}
+      style={{ display: 'flex', flexDirection: 'row', minWidth: '100%', border: '1px solid #ccc', borderRadius: '4px', padding: '8px' }}>
   <TextField
     label="Type your message..."
     value={text}
@@ -69,11 +73,10 @@ const SendMessage = ({vendorId, commodityId}) => {
     fullWidth
     multiline
     rows={3}
+    sx={{border: 'none'}}
   />
 
-  <Button type="submit" variant="contained">
-    Send
-  </Button>
+  <Button type="submit"><SendIcon /> </Button>
 </form>
     </Box>
   )

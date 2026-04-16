@@ -5,7 +5,10 @@ const messageRouter = express.Router();
 messageRouter.get('/getMessagesByConversation/:conversationId', async (req, res) => {
   try {
     const messages = await Message.find({ conversationId: req.params.conversationId })
-      .sort({ createdAt: 1 });
+      .sort({ createdAt: 1 })
+      .populate('sender', 'name')
+      .populate('receiver', 'name')
+      .populate('commodity', 'title');
     res.json(messages);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -19,7 +22,10 @@ messageRouter.get('/getMessageByClient/:clientId', async (req, res) => {
         { sender: req.params.clientId, senderModel: 'Client' },
         { receiver: req.params.clientId, receiverModel: 'Client' }
       ]
-    }).sort({ createdAt: 1 });
+    }).sort({ createdAt: 1 })
+    .populate('sender', 'name')
+    .populate('receiver', 'name')
+    .populate('commodity', 'title');
     res.json(messages);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -33,8 +39,37 @@ messageRouter.get('/getMessageByVendor/:vendorId', async (req, res) => {
         { sender: req.params.vendorId, senderModel: 'Vendor' },
         { receiver: req.params.vendorId, receiverModel: 'Vendor' }
       ]
-    }).sort({ createdAt: 1 });
+    }).sort({ createdAt: 1 })
+    .populate('sender', 'name')
+    .populate('receiver', 'name')
+    .populate('commodity', 'title');
     res.json(messages);
+  } catch (err) {
+    res.status(500).json({ message: err.message });
+  }
+});
+
+messageRouter.get('/unreadCounts/:id/:model', async (req, res) => {
+  try {
+    const { id, model } = req.params;
+
+    const unreadCounts = await Message.aggregate([
+      {
+        $match: {
+          receiver: id,
+          receiverModel: model,
+          isRead: false
+        }
+      },
+      {
+        $group: {
+          _id: "$conversationId",
+          count: { $sum: 1 }
+        }
+      }
+    ]);
+
+    res.json(unreadCounts);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }
@@ -42,7 +77,10 @@ messageRouter.get('/getMessageByVendor/:vendorId', async (req, res) => {
 
 messageRouter.get('/', async (req, res) => {
   try {
-    const messages = await Message.find().sort({ createdAt: -1 });
+    const messages = await Message.find().sort({ createdAt: -1 })
+    .populate('sender', 'name')
+    .populate('receiver', 'name')
+    .populate('commodity', 'title');
     res.json(messages);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -52,34 +90,10 @@ messageRouter.get('/', async (req, res) => {
 messageRouter.post('/sendMessage', async (req, res) => {
   try {
     const { sender, senderModel, receiver, receiverModel, text, attachments, conversationId, commodity } = req.body;
-/*
+
     if (!sender || !senderModel || !receiver || !receiverModel || !text || !conversationId) {
       return res.status(400).json({ message: 'Missing required fields' });
     }
-*/
-if(!sender) {
-  return res.status(400).json({ message: 'Sender is required' });
-}
-
-if(!senderModel) {
-  return res.status(400).json({ message: 'Sender model is required' });
-}
-
-if(!receiver) {
-  return res.status(400).json({ message: 'Receiver is required' });
-}
-
-if(!receiverModel) {
-  return res.status(400).json({ message: 'Receiver model is required' });
-}
-
-if(!text) {
-  return res.status(400).json({ message: 'Message text is required' });
-}
-
-if(!conversationId) {
-  return res.status(400).json({ message: 'Conversation ID is required' });
-}
     const newMessage = new Message({
       sender,
       senderModel,
@@ -92,6 +106,14 @@ if(!conversationId) {
     });
 
     const savedMessage = await newMessage.save();
+
+        const io = req.app.get("io");
+
+    io.to(receiver).emit("unreadUpdate", {
+      conversationId,
+      count: 1
+    });
+    
     res.status(201).json(savedMessage);
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -116,6 +138,7 @@ messageRouter.post('/markAsRead', async (req, res) => {
     res.status(500).json({ message: err.message });
   }
 });
+
 
 messageRouter.delete('/deleteMessage/:messageId', async (req, res) => {
   try{

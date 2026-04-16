@@ -2,6 +2,7 @@ import React, { useContext } from "react";
 import { ClientAuthContext } from "../context/clientAuthContext";
 import cartService from "../services/cartService";
 import { Button } from "@mui/material";
+import {addToCartContactDetailStyle} from '../displayingCommodities'
 
 const AddToCartButton = ({ commodityId, unitPrice }) => {
   const { client } = useContext(ClientAuthContext);
@@ -30,9 +31,7 @@ const AddToCartButton = ({ commodityId, unitPrice }) => {
   };
 
   return(
-    <Button variant="contained" onClick={handleAddToCart}
-      sx={{whiteSpace: 'nowrap', backgroundColor: "black", color: "white", 
-      fontWeight: "bold", "&:hover": { backgroundColor: "rgb(230, 200, 228)" }}}>Add to Cart</Button>
+    <Button variant="contained" onClick={handleAddToCart} sx={addToCartContactDetailStyle}>Add to Cart</Button>
   );
 };
 export default AddToCartButton;

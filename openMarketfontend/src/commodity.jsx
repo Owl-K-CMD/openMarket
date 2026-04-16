@@ -1,0 +1,72 @@
+import React from 'react'
+import { useParams } from 'react-router-dom'
+import { Button, Typography,  Box } from "@mui/material";
+import Divider from '@mui/material/Divider';
+
+import commoditiesService from './services/commoditiesServices'
+import MakeWishList from './wishList/makeWishList';
+import AddToCartButton from './cart/addToCart';
+import DisplayingCommodities from './displayingCommodities'
+
+
+const Commodity = () => {
+  const [commodity, setCommodity] = React.useState(null)
+  const { commodityId } = useParams()
+
+  React.useEffect(() => {
+    const fetchCommodity = async() => {
+      try{
+        const data = await commoditiesService.getCommodityById(commodityId)
+        setCommodity(data)
+      } catch(err) {
+    console.log('fetch commodity failed:', err)
+    alert('Fetch commodity failed, Try again later')
+      }
+    }
+
+    fetchCommodity()
+  }, [commodityId])
+
+  if(!commodity) return <Typography>Loading...</Typography>
+
+  return (
+    <Box sx={{mt: 3, ml: 3}}>
+      <Box sx={{display: 'flex', gap: 4, mb: 2}}>
+        <Box component="img" sx={{width: 500, ml: 1, borderRadius: 2}} src={commodity.images[0]} alt={commodity.title} />
+        <Box sx={{mt: 3}}>
+          <Typography sx={{display: 'flex', color: 'rgba(90, 90, 90, 1)'}}>Sold by:
+            <Typography sx={{fontWeight: 'bold', fontSize: 15, color: 'rgb(40, 40, 40 )'}}> {commodity.vendor?.name}</Typography>
+          </Typography>
+          <Typography sx={{fontWeight: 'bold', fontSize: 25, color: 'rgb(40, 40, 40 )'}}>{commodity.title}</Typography>
+
+          {commodity.discountedPrice? (
+            <>
+            <Typography variant="body2" color="textSecondary" sx={{textDecoration: "line-through",}}>
+              ${commodity.unitPrice.toFixed(2)}
+            </Typography>
+            <Typography variant="body1" color="error">
+              ${commodity.discountedPrice.toFixed(2)}
+            </Typography>
+            </> ) : (
+            <Typography variant="subtitle1" color="red"
+              sx={{background: 'linear-gradient(to right, rgba(100, 100, 150, 0.2), rgba(40, 50, 50, 0.2))',
+              pl: 2, pr: 2, border: 1, borderColor: 'divider', borderRadius: 1}}>
+              ${commodity.unitPrice || 'Not specified'}
+            </Typography>
+                )}
+
+          <Typography sx={{fontWeight: 'bold', fontSize: 15, color: 'rgb(40, 254, 40 )'}}>{commodity.stock} in stock</Typography>
+          <Typography>{commodity.description}</Typography>
+          <MakeWishList commodityId={commodity.id} vendorId={commodity.vendor.id}/>
+          <AddToCartButton commodityId={commodity.id} vendorId={commodity.vendor.id}/>
+        </Box>
+      </Box>
+      <Divider   />
+      <Typography  variant='h3'
+          sx={{ fontWeight: 'bold', fontSize: '12', m: 2 }}>Similar product </Typography>
+      <DisplayingCommodities />
+    </Box>
+  )
+}
+
+export default Commodity

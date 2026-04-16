@@ -15,7 +15,9 @@ import AddNewCommodities from './addNewComodities';
 import Dashboard from './dashboard';
 import CommoditiesList from './commoditiesLis';
 import DisplayingOrder from './orderDisplay';
-import Message from './message';
+import Message from './messages/message';
+import EditCommodity from './editCommodities';
+import AddDiscount from './addDiscount'
 
 const BecomeSellerHome = () => {
   const [isVendorLogin, setIsVendorLogin] = React.useState(true);
@@ -53,7 +55,11 @@ return (
       <Route path="/product" element={<CommoditiesList />} />
       <Route path="/profile" element={<Profile />} />
       <Route path="/orders" element={<DisplayingOrder />} />
+      {/*<Route path="/messages/:clientId" element={<Message />} />*/}
       <Route path="/messages" element={<Message />} />
+      <Route path="/messages/:clientId" element={<Message />} />
+      <Route path="/edit-commodity/:id" element={<EditCommodity />} />
+      <Route path="/make-discount/:id" element={<AddDiscount />} />
     </Routes>
 
   </Box>

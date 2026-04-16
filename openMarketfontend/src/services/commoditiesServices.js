@@ -44,6 +44,16 @@ const getCommoditiesByCategory = async (categoryId) => {
   }
 };
 
+const searchCommodities = async(query) => {
+  try {
+    const response = await axios.get(`${API_URL}/search?q=${query}`)
+    return response.data
+  } catch(error) {
+    console.error('Error fetching commodities by category:', error);
+    throw error;
+  }
+}
+
 const addCommodity = async (commodityData) => {
   try {
     const response = await axios.post(`${API_URL}/addCommodity`, commodityData,
@@ -60,6 +70,20 @@ const addCommodity = async (commodityData) => {
   }
 };
 
+const updateCommodity = async (id, updatedData) => {
+  try {
+    const response = await axios.patch(`${API_URL}/upDateCommodity/${id}`, updatedData, {
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    return response.data;
+  } catch (error) {
+    console.error("Error updating commodity:", error);
+    throw error;
+  }
+};
 
 const deleteCommodity = async (id) => {
   try {
@@ -71,6 +95,6 @@ const deleteCommodity = async (id) => {
 };
 
 export default {
-  getCommodities, addCommodity,
+  getCommodities, addCommodity, updateCommodity, searchCommodities,
   deleteCommodity, getCommodityById, getCommoditiesByVendor, getCommoditiesByCategory
 };

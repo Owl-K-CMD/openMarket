@@ -24,7 +24,7 @@ const Categories = () => {
     <Box>
       {categoriesFromDB.map(category => (
         <NavLink
-  key={category._id}
+  key={category.id}
   to={`/category/${category.id}`}
   style={({ isActive }) => ({
     textDecoration: 'none',

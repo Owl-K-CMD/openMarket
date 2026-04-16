@@ -12,6 +12,7 @@ import DashboardIcon from '@mui/icons-material/Dashboard';
 import Drawer from '@mui/material/Drawer';
 import ChatIcon from '@mui/icons-material/Chat';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutline';
+import Badge from '@mui/material/Badge';
 import { Link } from 'react-router-dom';
 import { useContext } from "react";
 import { VendorAuthContext } from "../context/vendorAuthContext";
@@ -62,8 +63,12 @@ const SidePanel = () => {
       <Link to="/become-seller/" style={LinkStyle}>
       {sidebarOpen ? <Typography> <DashboardIcon /> Dashboard </Typography>: <DashboardIcon />}</Link>
 
+      
       <Link to="/become-seller/messages" style={LinkStyle}>
-      {sidebarOpen ? <Typography><ChatIcon /> Messages </Typography>: <ChatIcon />}</Link>
+      <Badge badgeContent={3} color="error" sx={{width: '100%'}}>
+      {sidebarOpen ? <Typography><ChatIcon /> Messages </Typography>: <ChatIcon />}
+      </Badge></Link>
+      
 
       <Link to="/become-seller/profile" style={LinkStyle}>
         {sidebarOpen ? <Typography><PersonOutlineIcon /> Profile</Typography>:<PersonOutlineIcon />}
@@ -73,7 +78,11 @@ const SidePanel = () => {
       {sidebarOpen ? <Typography><Inventory2Icon /> Product </Typography>: <Inventory2Icon />}</Link>
 
       <Link to="/become-seller/orders" style={LinkStyle}>
-      {sidebarOpen ? <Typography><ShoppingCartIcon /> Orders </Typography>: <ShoppingCartIcon />}</Link>
+      {sidebarOpen ? 
+      <Badge badgeContent={2} color="error" sx={{width: '100%'}}>
+        <Typography><ShoppingCartIcon /> Orders </Typography></Badge>: 
+        <Badge badgeContent={3} color="error" sx={{width: '100%'}}><ShoppingCartIcon /></Badge>}
+      </Link>
 
       <Link to="become-seller/Analytics" style={LinkStyle}>
       {sidebarOpen ? <Typography><BarChartIcon /> Analytics </Typography>: <BarChartIcon />}</Link>

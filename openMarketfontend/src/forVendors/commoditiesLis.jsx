@@ -22,6 +22,7 @@ const CommoditiesList = () => {
     const fetchCommodities = async () => {
       try {
         const data = await commoditiesService.getCommoditiesByVendor(vendor.id);
+        console.log('available commodities:', data)
         setCommodities(data);
       } catch (error) {
         console.error("Error fetching commodities:", error);
@@ -46,8 +47,9 @@ const CommoditiesList = () => {
               <TableCell>Image</TableCell>
               <TableCell>Name</TableCell>
               <TableCell>Description</TableCell>
-              <TableCell>Price</TableCell>
+              <TableCell>Price </TableCell>
               <TableCell>Category</TableCell>
+              <TableCell>Action</TableCell>
             </TableRow>
           </TableHead>
 
@@ -62,10 +64,17 @@ const CommoditiesList = () => {
                   />
                 </TableCell>
 
-                <TableCell>{commodity.name}</TableCell>
+                <TableCell>{commodity.title}</TableCell>
                 <TableCell sx={{ }}>{commodity.description}</TableCell>
-                <TableCell>${commodity.price}</TableCell>
+                <TableCell>${commodity.unityPrice}</TableCell>
                 <TableCell>{commodity.category}</TableCell>
+                <TableCell sx={{gap: 2}}>
+                  <Link to={`/become-seller/edit-commodity/${commodity.id}`}
+                    style={{ textDecoration: 'none', color: 'rgb(118, 185, 154)' }}>Edit</Link>
+
+                <Link to={`/become-seller/make-discount/${commodity.id}`}
+                    style={{ textDecoration: 'none', color: 'rgb(118, 185, 154)' }}>Add Discount</Link>
+                </TableCell>
 
               </TableRow>
             ))}

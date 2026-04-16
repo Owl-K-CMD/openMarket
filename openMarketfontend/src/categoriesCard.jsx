@@ -24,8 +24,8 @@ const CategoryCard = () => {
   const [selectedCategory, setSelectedCategory] = react.useState(null);
 
   return (
-    <Box sx={{ padding: "40px" }}>
-      <Typography variant="h4" sx={{ mb: 4 }}>
+    <Box sx={{ p: 4 }}>
+      <Typography variant="h4" sx={{ mb: 1 }}>
         Shop by Category
       </Typography>
       <Grid container spacing={3}>
@@ -33,7 +33,7 @@ const CategoryCard = () => {
           <Grid key={category.name} size={{ xs: 12, md: 4 }}>
             <Box
               sx={{ position: "relative", height: "250px", borderRadius: "16px",  overflow: "hidden",
-                /*backgroundImage: `url(${category.image})`,*/ backgroundSize: "cover", backgroundPosition: "center"}} >
+                backgroundImage: `url(${category.image})`, backgroundSize: "cover", backgroundPosition: "center"}} >
               <Box
                 sx={{ position: "absolute", inset: 0,
                   background: "linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.2))"}}/>
@@ -55,7 +55,7 @@ const CategoryCard = () => {
           </Grid>
         ))}
       </Grid>
-    </Box>
+      </Box>
     );
     };
 

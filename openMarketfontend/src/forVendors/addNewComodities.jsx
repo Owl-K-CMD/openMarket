@@ -77,7 +77,7 @@ const handleAddNewCommodities = async(e) => {
 
   try {
     const response = await commoditiesService.addCommodity(data)
-    console.log('Commodity added:', response.data)
+    alert('Commodity added successfully!')
         setFormData({
       title: '',
       description: '',

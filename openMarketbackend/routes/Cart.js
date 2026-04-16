@@ -62,7 +62,7 @@ cartRouter.post('/addToCart', async (req, res) => {
       client: clientObjectId,
       vendor: commodity.vendor,
       commodity: commodityObjectId,
-      unitPrice: commodity.price,
+      unitPrice: commodity.unitPrice,
       count: 1
     });
 

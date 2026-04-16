@@ -1,9 +1,21 @@
 import react from 'react';
-import { Box, Typography, Link } from '@mui/material';
-
+import { Box, Typography, Link, Grid } from '@mui/material';
+import Connection from './connection';
+import QuickLink from './quickLink';
+import QuickLinkForSeller from './quickLinkForSeller';
+import CustomerService from './customerService';
+import Contact from './contact';
 const Footer = () => {
     return (
-        <Box sx={{ backgroundColor: 'lightgray', p: 2, mt: 'auto', textAlign: 'center' }}>
+        <Box sx={{ backgroundColor: 'rgb(90, 90, 90)', textAlign: 'center' }}>
+            <Grid container spacing={{ md: 4, xs: 12 }} sx={{ }}>
+            <Connection />
+            <QuickLink />
+            <QuickLinkForSeller />
+            <CustomerService />
+            </Grid>
+            <Contact />
+
             <Typography variant="body2" color="textSecondary">
                 &copy; {new Date().getFullYear()} Open Market. All rights reserved.
             </Typography>

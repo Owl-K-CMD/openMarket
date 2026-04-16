@@ -4,12 +4,23 @@ const commodityRouter = express.Router()
 const config = require('../utils/config');
 const upload = require('../middleware/upload');
 const uploadToS3  = require('../utils/uploadTos3');
+const processImage = require('../utils/imageProcessor');
+const { calculateDiscountedPrice } = require('../utils/pricing');
+const commodities = require('../models/commodities');
 
 commodityRouter.get('/', async (req, res) => {
     try {
         const commodities = await Commodities.find()
-        .populate('categoryId', 'name');
-        res.json(commodities);
+        .populate('categoryId', 'name')
+        .populate('vendor', 'name')
+        .sort({ createdAt: -1 });
+
+        const commoditiesWithDiscountedPrice = commodities.map(commodity => {
+          const discountedPrice = calculateDiscountedPrice(commodity);
+          return { ...commodity.toJSON(), discountedPrice };
+        });
+
+        res.json(commoditiesWithDiscountedPrice);
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -19,9 +30,15 @@ commodityRouter.get('/vendor/:vendorId', async (req, res) => {
     try {
         const commodities = await Commodities.find({ vendor: req.params.vendorId });
         if (commodities.length < 1) {
-            return res.status(404).json({ message: 'No commodities found for this vendor' });
+            return res.json(null);
         }
-        res.json(commodities);
+
+        const commoditiesWithDiscountedPrice = commodities.map(commodity => {
+          const discountedPrice = calculateDiscountedPrice(commodity);
+          return { ...commodity.toJSON(), discountedPrice };
+        });
+
+        res.json(commoditiesWithDiscountedPrice);
     } catch (err) {
         res.status(500).json({ message: err.message });
     }
@@ -30,13 +47,19 @@ commodityRouter.get('/category/:categoryId', async (req, res) => {
   try {
     const commodities = await Commodities
       .find({ categoryId: req.params.categoryId })
-      .populate('categoryId', 'name');
+      .populate('categoryId', 'name')
+        .populate('vendor', 'name')
 
     if (commodities.length === 0) {
-      return res.json(commodities)
+      return res.json(null);
     }
 
-    res.json(commodities);
+    const commoditiesWithDiscountedPrice = commodities.map(commodity => {
+      const discountedPrice = calculateDiscountedPrice(commodity);
+      return { ...commodity.toJSON(), discountedPrice };
+    });
+
+    res.json(commoditiesWithDiscountedPrice);
 
   } catch (err) {
     res.status(500).json({ message: err.message });
@@ -44,15 +67,26 @@ commodityRouter.get('/category/:categoryId', async (req, res) => {
 });
 
 commodityRouter.get('/:id', async (req, res) => {
-    try {
-        const commodity = await Commodities.findById(req.params.id);
-        if (!commodity) {
-            return res.json(commodity);
-        }
-        res.json(commodity);
-    } catch (err) {
-        res.status(500).json({ message: err.message });
+  try {
+    const commodity = await Commodities.findById(req.params.id)
+      .populate('categoryId', 'name')
+      .populate('vendor', 'name')
+
+    if (!commodity) {
+      return res.json(null);
     }
+
+    const discountedPrice = calculateDiscountedPrice(commodity);
+
+    res.json({
+      ...commodity.toJSON(),
+      discountedPrice
+    });
+
+  } catch (err) {
+    console.error("GET /:id error:", err);
+    res.status(500).json({ message: err.message });
+  }
 });
 
 commodityRouter.post('/addCommodity', upload.array('images', 10), async (req, res) => {
@@ -66,8 +100,22 @@ commodityRouter.post('/addCommodity', upload.array('images', 10), async (req, re
   return res.status(400).send({ error: 'Image is required.' });
 }
 
+//const fileUrls = await Promise.all(
+  //req.files.map(file => uploadToS3(file))
+//);
+
 const fileUrls = await Promise.all(
-  req.files.map(file => uploadToS3(file))
+  req.files.map(async (file) => {
+    const processedBuffer = await processImage(file.buffer);
+
+    const processedFile = {
+      ...file,
+      buffer: processedBuffer,
+      mimetype: "image/jpeg"
+    };
+
+    return await uploadToS3(processedFile);
+  })
 );
 
     const commodity = new Commodities({
@@ -97,6 +145,35 @@ const fileUrls = await Promise.all(
 
     }
 })
+commodityRouter.patch('/upDateCommodity/:id', async (req, res) => {
+    try {
+        const updatedCommodity = await Commodities.findByIdAndUpdate(
+            req.params.id,
+            { $set: req.body },
+            { new: true, runValidators: true }
+        );
+
+        if (!updatedCommodity) {
+            return res.status(404).json({ message: 'Commodity not found' });
+        }
+
+        if (req.body.discount) {
+            const { type, value } = req.body.discount;
+
+            if (!['percentage', 'fixed'].includes(type)) {
+                return res.status(400).json({ message: 'Invalid discount type' });
+            }
+
+            if (value < 0) {
+                return res.status(400).json({ message: 'Discount value must be non-negative' });
+            }
+        }
+
+        res.json(updatedCommodity);
+    } catch (err) {
+        res.status(500).json({ message: err.message });
+    }
+});
 
 commodityRouter.delete('/:id', async (req, res) => {
     try {

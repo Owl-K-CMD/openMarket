@@ -3,13 +3,26 @@ const mongoose = require("mongoose");
 const commoditySchema = new mongoose.Schema({
     title: String,
     description: String,
-    price: Number,
+    unitPrice: { type: Number, required: true },
     vendor: { type: mongoose.Schema.Types.ObjectId, ref: "Vendor"},
     categoryId: { type: mongoose.Schema.Types.ObjectId, ref: "Category" },
     images: [String],
     stock: Number,
     attributes: { type: mongoose.Schema.Types.Mixed },
-    createdAt: { type: Date, default: Date.now }
+    createdAt: { type: Date, default: Date.now },
+    discount: { type: {
+    type: String,
+    enum: ['percentage', 'fixed'],
+    default: null
+  },
+  value: {
+    type: Number,
+    default: 0
+  },
+  validUntil: {
+    type: Date
+  }
+}
 });
 
 commoditySchema.set('toJSON', {
