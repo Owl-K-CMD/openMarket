@@ -1,62 +1,111 @@
-import react from "react";
-import { Box, Grid, Typography, Button } from "@mui/material";
+import React from "react";
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Typography from "@mui/material/Typography";
+import Grid from "@mui/material/Grid";
 import { Link, Routes, Route } from "react-router-dom";
-
-const categories = [
-  {
-    name: "Fashion",
-    description: "Trendy clothing and accessories from top vendors",
-    image: "https://images.unsplash.com/photo-1445205170230-053b83016050"
-  },
-  {
-    name: "Electronics",
-    description: "Latest gadgets and electronic devices",
-    image: "https://images.unsplash.com/photo-1518770660439-4636190af475"
-  },
-  {
-    name: "Groceries",
-    description: "Fresh produce and daily essentials",
-    image: "https://images.unsplash.com/photo-1542838132-92c53300491e"
-  }
-];
+import categoryService from "./services/categoriesService";
 
 const CategoryCard = () => {
-  const [selectedCategory, setSelectedCategory] = react.useState(null);
+  const [selectedCategory, setSelectedCategory] = React.useState(null);
+  const [categories, setCategories] = React.useState([]);
+
+  React.useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const data = await categoryService.getCategories();
+        setCategories(data);
+      } catch (error) {
+        console.error("Error fetching categories:", error);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   return (
-    <Box sx={{ p: 4 }}>
+    <Box sx={{ p: 4, display: {xs: 'none', md: 'block'} }}>
       <Typography variant="h4" sx={{ mb: 1 }}>
         Shop by Category
       </Typography>
-      <Grid container spacing={3}>
+      <Box
+        sx={{
+          display: "flex",
+          gap: 3,
+          overflowX: "auto",
+          scrollBehavior: "smooth",
+          pb: 2,
+          "&::-webkit-scrollbar": { height: "8px" },
+          "&::-webkit-scrollbar-thumb": {
+            backgroundColor: "rgb(204, 204, 204)",
+            borderRadius: "4px",
+            height: "10%",
+          },
+        }}
+      >
         {categories.map((category) => (
-          <Grid key={category.name} size={{ xs: 12, md: 4 }}>
+          <Box
+            key={category.name}
+            sx={{
+              minWidth: {xs: 70, md: 300},
+              flexShrink: 0,
+            }}
+          >
             <Box
-              sx={{ position: "relative", height: "250px", borderRadius: "16px",  overflow: "hidden",
-                backgroundImage: `url(${category.image})`, backgroundSize: "cover", backgroundPosition: "center"}} >
+              sx={{
+                position: "relative",
+                height: {xs: 100, md: 250},
+                  //height: 250,
+                borderRadius: "16px",
+                overflow: "hidden",
+                backgroundImage: `url(${category.image})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
+            >
               <Box
-                sx={{ position: "absolute", inset: 0,
-                  background: "linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.2))"}}/>
+                sx={{
+                  position: "absolute",
+                  inset: 0,
+                  background:
+                    "linear-gradient(to top, rgba(0,0,0,0.7), rgba(0,0,0,0.2))",
+                }}
+              />
               <Box
-                sx={{ position: "absolute", bottom: 20, left: 20, color: "white" }}>
+                sx={{
+                  position: "absolute",
+                  bottom: 20,
+                  left: 20,
+                  color: "white",
+                }}
+              >
                 <Typography variant="h5" sx={{ fontWeight: "bold" }}>
                   {category.name}
                 </Typography>
                 <Typography variant="body2" sx={{ mb: 2 }}>
                   {category.description}
                 </Typography>
-                <Button variant="contained" size="small" component={Link} to={`/categories/${category.name}`}
-                  sx={{ backgroundColor: "white", color: "black", textTransform: "none",
-                    fontWeight: "bold", "&:hover": { backgroundColor: "rgb(230, 200, 228)" } }} >
+                <Button
+                  variant="contained"
+                  size="small"
+                  component={Link}
+                  to={`/category/${category.id}`}
+                  sx={{
+                    backgroundColor: "white",
+                    color: "black",
+                    textTransform: "none",
+                    fontWeight: {xs: 300, md: "bold"},
+                    "&:hover": { backgroundColor: "rgb(230, 200, 228)" },
+                  }}
+                >
                   Browse Now →
                 </Button>
               </Box>
             </Box>
-          </Grid>
+          </Box>
         ))}
-      </Grid>
       </Box>
-    );
-    };
+    </Box>
+  );
+};
 
 export default CategoryCard;

@@ -1,6 +1,8 @@
 const Category = require("../models/category.model.js");
 const express = require('express');
 const CategoriesRouter = express.Router();
+const upload = require('../middleware/upload');
+const uploadToS3  = require('../utils/uploadTos3');
 
 CategoriesRouter.get('/categories', async (req, res) => {
   try {
@@ -11,17 +13,17 @@ CategoriesRouter.get('/categories', async (req, res) => {
   }
 });
 
-CategoriesRouter.post('/categories', async (req, res) => {
+CategoriesRouter.post('/categories', upload.single('image'), async (req, res) => {
   try {
 
-    const { name, attributes } = req.body;
+    const { name, attributes, description } = req.body;
 
-    if (!name || !attributes) {
-      return res.status(400).json({ error: 'Name and attributes are required' });
+    if (!name || !attributes || !description) {
+      return res.status(400).json({ error: 'All fields are required' });
     }
     console.log("BODY:", req.body);
     console.log("TYPE:", typeof req.body.attributes);
-    const category = new Category({ name, attributes });
+    const category = new Category({ name, description, attributes });
 
     await category.save();
 

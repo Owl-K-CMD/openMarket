@@ -1,73 +1,91 @@
-import {useContext} from "react";
-import {  Link } from 'react-router-dom'
+import { useContext } from "react";
+import { Link } from "react-router-dom";
 import clientService from "../services/clientAuthServices";
 import react from "react";
-import { Button, Box, TextField } from "@mui/material";
+import Button from "@mui/material/Button";
+import Box from "@mui/material/Box";
+import TextField from "@mui/material/TextField";
+import Divider from "@mui/material/Divider";
+import Typography from "@mui/material/Typography";
 import { ClientAuthContext } from "../context/clientAuthContext";
 import { useNavigate } from "react-router-dom";
-import {styleLink} from './clientAuth'
-
-
+import { styleLink } from "./clientAuth";
 
 const ClientLogin = () => {
   const { login } = useContext(ClientAuthContext);
   const navigate = useNavigate();
   const [credentials, setCredentials] = react.useState({
-    email: '',
-    phoneNumber: '',
-    password: ''
+    email: "",
+    phoneNumber: "",
+    password: "",
   });
 
   const handleLogin = async (e) => {
-  e.preventDefault();
+    e.preventDefault();
 
-  try {
-    const response = await clientService.loginClient(credentials);
+    try {
+      const response = await clientService.loginClient(credentials);
 
-    console.log("Login successful:", response);
+      console.log("Login successful:", response);
 
-    login(response.client, response.token);
+      login(response.client, response.token);
 
-    navigate("/");
-
-  } catch (error) {
-    console.error("Login failed:", error);
-  }
-};
+      navigate("/");
+    } catch (error) {
+      console.error("Login failed:", error);
+    }
+  };
 
   return (
-    <Box>
-    <Box>
-      Are you new 
-            <Link style={styleLink} to="/account/singup">sign up</Link>
-    </Box>
-    <Box
-      component="form" onSubmit={handleLogin}
-      sx={{ '& > :not(style)': { m: 1, width: '100%' } }}
-      noValidate
-      autoComplete="off"
-    >
-      <TextField
-        id="email"
-        label="Email"
-        variant="standard"
-        onChange={(e) => setCredentials({ ...credentials, email: e.target.value })}
-      />
-      <TextField
-        id="phoneNumber"
-        label="Phone Number"
-        variant="standard"
-        onChange={(e) => setCredentials({ ...credentials, phoneNumber: e.target.value })}
-      />
-      <TextField
-        id="password"
-        label="Password"
-        type="password"
-        variant="standard"
-        onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
-      />
-      <Button variant="contained" type="submit">Login</Button>
-    </Box>
+    <Box sx={{ borderRadius: 2, p: 4, "& .MuiInputLabel-root.Mui-focused": { color: "rgba(200, 200, 200, 0.5)", }, 
+    "& .MuiInputBase-root": { color: "white", fontSize: 19 },
+      background: 'linear-gradient(to right, rgb(1, 11, 24), rgb(250, 250, 212))' }}>
+      <Typography sx={{alignSelf: 'center', fontSize: 20, fontWeight: 600}}>
+        Login to your account
+        </Typography>
+      <Divider sx={{ my: 2 }} />
+      <Box>
+        Or new here?{" "}
+        <Link style={styleLink} to="/account/singup">
+          sign up
+        </Link>
+      </Box>
+      <Box
+        component="form"
+        onSubmit={handleLogin}
+        sx={{ "& > :not(style)": { m: 1, display: 'flex', flexDirection: 'row',} }}
+        noValidate
+        autoComplete="off"
+      >
+        <TextField
+          id="email"
+          label="Email"
+          variant="outlined"
+          onChange={(e) =>
+            setCredentials({ ...credentials, email: e.target.value })
+          }
+        />
+        <TextField
+          id="phoneNumber"
+          label="Phone Number"
+          variant="outlined"
+          onChange={(e) =>
+            setCredentials({ ...credentials, phoneNumber: e.target.value })
+          }
+        />
+        <TextField
+          id="password"
+          label="Password"
+          type="password"
+          variant="outlined"
+          onChange={(e) =>
+            setCredentials({ ...credentials, password: e.target.value })
+          }
+        />
+        <Button variant="contained" type="submit">
+          Login
+        </Button>
+      </Box>
     </Box>
   );
 };

@@ -25,7 +25,7 @@ vendorRouter.post('/signup', upload.single('profilePicture'), async (req, res) =
       return res.status(400).json({ error: 'All fields are required.' });
     }
 
-    if (!req.file) {
+   if (!req.file) {
       return res.status(400).json({ error: 'Profile picture is required.' });
     }
 

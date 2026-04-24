@@ -1,11 +1,10 @@
-import react from 'react'
-import { Route, Router, Routes, Link} from 'react-router-dom'
-import { Button, Box, TextField, emphasize} from '@mui/material'
+import React from 'react'
+import { useNavigate } from 'react-router-dom'
+import { Button, Box, TextField } from '@mui/material'
 import vendorService from '../services/vendorService'
-import VendorLogin from './vendorLogin'
 
 const CreateVendors = () => {
-  const [formData, setFormData] = react.useState({
+  const [formData, setFormData] = React.useState({
     name: '',
     profilePicture: '' || null,
     phoneNumber: '',
@@ -14,6 +13,8 @@ const CreateVendors = () => {
     address: '',
 
   })
+
+  const navigate = useNavigate()
 
   const handleCreateVendor = async (e) => {
     e.preventDefault()
@@ -36,6 +37,7 @@ const CreateVendors = () => {
       localStorage.setItem('vendorRefreshToken', response.data.refreshToken)
       localStorage.setItem('currentVendor', JSON.stringify(response.data.vendor))
       console.log('Vendor token stored in localStorage:', localStorage.getItem('vendorToken'))
+      navigate('/become-seller')
     } catch (error) {
       console.error('Error creating vendor:', error)
       if (error.response) {
@@ -64,11 +66,37 @@ const CreateVendors = () => {
       autoComplete="off"
 
     >
-      <TextField id="standard-basic" label="Enter Name" variant="standard"  onChange = {handleChange} />
-      <TextField id="standard-basic" label="Enter Location" variant="standard" onChange = {handleChange} />
-      <TextField id="standard-basic" label="Enter Contact" variant="standard" onChange = {handleChange} />
-      <TextField id="standard-basic" label="Enter Email" variant="standard" onChange = {handleChange} />
-      <TextField id="standard-basic" label="Enter Password" variant="standard" type="password" onChange = {handleChange}/>
+      <TextField
+        name="name"
+        id="standard-basic"
+        label="Enter Name"
+        variant="standard"
+        onChange = {handleChange} />
+      <TextField
+        name="address"
+        id="standard-basic"
+        label="Enter Location"
+        variant="standard"
+        onChange = {handleChange} />
+      <TextField
+        name='phoneNumber'
+        id="standard-basic"
+        label="Enter Contact"
+        variant="standard"
+        onChange = {handleChange} />
+      <TextField
+        name='email'
+        id="standard-basic"
+        label="Enter Email"
+        variant="standard"
+        onChange = {handleChange} />
+      <TextField
+        name='password'
+        id="standard-basic"
+        label="Enter Password"
+        variant="standard"
+        type="password"
+        onChange = {handleChange}/>
       <input
         accept="image/*"
         style={{ display: 'none' }}

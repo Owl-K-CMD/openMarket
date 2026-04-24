@@ -39,6 +39,28 @@ const categories = [
       { name: "alcohol_volume", type: "string" },
       { name: "quantity", type: "string" }
     ]
+  }, {
+    name: "Books",
+    attributes: [
+      { name: "author", type: "string" },
+      { name: "publication_year", type: "string" },
+      { name: "genre", type: "string" },
+      { name: "language", type: "string" },
+      { name: "pages", type: "string" },
+      { name: "publisher", type: "string" },
+      { name: "isbn", type: "string" },
+      {name: "title", type: "string"}
+    ]
+  },
+  {
+    name: "Technology",
+    attributes: [
+      { name: "brand", type: "string" },
+      {name: "type", type: "string" },
+      { name: "model", type: "string" },
+      { name: "specs", type: "string" },
+      { name: "warranty", type: "string" }
+    ]
   }
 ];
 

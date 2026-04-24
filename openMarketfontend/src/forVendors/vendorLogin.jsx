@@ -15,32 +15,7 @@ const VendorLogin = () => {
     phoneNumber: '',
     password: ''
   });
-/*
-  const handleLogin = async (e) => {
-    e.preventDefault();
-    try {
-      const response = await vendorService.loginVendor(credentials);
-      console.log('Login successful:', response);
-      localStorage.setItem('vendorToken', response.token);
-      localStorage.setItem('vendorRefreshToken', response.refreshToken);
-      localStorage.setItem('currentVendor', JSON.stringify(response.vendor));
-      login(response.vendor);
-      navigate('/become-seller');
-      console.log('Vendor token stored in localStorage:', localStorage.getItem('vendorToken'));
-
-    } catch (error) {
-      console.error('Login failed:', error);
-        if (error.response) {
-          console.error('Error:', error.response.data.message);
-          console.error('Response data:', error.response.data);
-          console.error('Response status:', error.response.status);
-          console.error('Response headers:', error.response.headers);
-        } else {
-          console.error('Error:', error.message);
-        }
-    }
-  };*/
-
+  
   const handleLogin = async (e) => {
   e.preventDefault();
 

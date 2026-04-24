@@ -1,26 +1,28 @@
 import React, { useContext, useEffect, useState } from 'react';
-import { Box, Typography, Button } from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
 import cartService from '../services/cartService';
 import DeleteCart from './deleteCart'
 import { ClientAuthContext } from "../context/clientAuthContext";
+import { useNavigate } from 'react-router-dom';
 
 const DisplayingCart = () => {
   const { client } = useContext(ClientAuthContext);
   const [cartData, setCartData] = useState([]);
   const [loading, setLoading] = useState(false);
 
+        const navigate = useNavigate();
+      
   const fetchCart = async () => {
     try {
-      
-      console.log('Client in local Storage:', client.id)
-      if (!client.id) {
-        alert("Please login first");
-        return;
-      } 
-
+      if (client) {
       const data = await cartService.getCartByClient(client.id);
       setCartData(data);
       console.log('Cart item :', data)
+      } else {
+        navigate('/account/');
+      }
 
     } catch (err) {
       console.error('Error getting cart', err);

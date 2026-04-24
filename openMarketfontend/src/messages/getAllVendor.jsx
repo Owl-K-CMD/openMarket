@@ -2,7 +2,10 @@ import React from 'react'
 import { NavLink, } from 'react-router-dom';
 import vendorService from "../services/vendorService";
 
-import { Box, TextField, ListItem, Button, } from "@mui/material";
+import Box from "@mui/material/Box";
+import TextField from '@mui/material/TextField';
+import ListItem from '@mui/material/ListItem';
+import Button from '@mui/material/Button';
 import Drawer from '@mui/material/Drawer';
 import FirstPageIcon from '@mui/icons-material/FirstPage';
 import IconButton from '@mui/material/IconButton';
@@ -56,6 +59,7 @@ const GetAllVendor  = () => {
       variant="permanent"
       sx={{
         width: sidebarOpen ? 240 : 70,
+        zIndex: 1,
         flexShrink: 0,
         "& .MuiDrawer-paper": {
         width: sidebarOpen ? 240 : 70,

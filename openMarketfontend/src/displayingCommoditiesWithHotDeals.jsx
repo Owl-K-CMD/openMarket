@@ -1,20 +1,47 @@
-import HotDeals from './HotDeals'
-import DisplayingCommodities from './displayingCommodities'
-import { Box, Typography} from '@mui/material'
+import HotDealsOnLargeScreen from "./HotDealsOnLargeScreen";
+import HotDealsOnSmallScreen from "./HotDealsOnSmallScreen";
+import DisplayingCommodities from "./displayingCommodities";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 
 const DisplayingCommoditiesWithHotDeals = () => {
   return (
-      <Box sx={{ mt: 2, display: 'flex', justifyContent: 'space-between' }}>
-      <Box >
-      <Box sx={{ mt: 1 }}>
-        <Typography variant='h3'
-          sx={{ fontWeight: 'bold', fontSize: '12' }}> Featured products</Typography>
-        <Typography>Handpicked products just for you</Typography>
+    <Box
+      sx={{
+        mt: 2,
+        display: "flex",
+        flexDirection: { xs: "column", md: "row" },
+        justifyContent: { xs: "center", md: "space-between" },
+      }}
+    >
+      <Box sx={{ display: { xs: "block", md: "none" } }}>
+        <HotDealsOnSmallScreen />
       </Box>
-      <DisplayingCommodities />
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          width: { xs: "100%", md: "70%" },
+          borderRadius: 2,
+          p: 2,
+        }}
+      >
+        <Box sx={{ mt: 1 }}>
+          <Typography sx={{ fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap' }}>
+            {" "}
+            Featured products
+          </Typography>
+          <Typography sx={{ fontSize: 11, whiteSpace: 'nowrap' }}>Handpicked products just for you</Typography>
+        </Box>
+        <DisplayingCommodities />
       </Box>
-      < HotDeals />
+      <Box sx={{ display: { xs: "none", md: "block"},
+        border: 1,
+        borderColor: 'blue',  }}>
+        <HotDealsOnLargeScreen />
       </Box>
-  )
-}
- export default DisplayingCommoditiesWithHotDeals
+    </Box>
+  );
+};
+export default DisplayingCommoditiesWithHotDeals;

@@ -25,21 +25,26 @@ const LinkStyle= {
 
 const SidePanel = () => {
     const [sidebarOpen, setSidebarOpen] = React.useState(true)
+    const [menuVisible, setMenuVisible] = React.useState(false);
 
     const { vendor } = useContext(VendorAuthContext);
 
   const toggleSidebar = () => {
     setSidebarOpen(prev => !prev)
+
   }
   return (
-    
+    <Box>
+        <Button onClick={toggleSidebar}
+      sx={{float: 'right', p: 0, position: 'absolute'}}>{sidebarOpen ? <FirstPageIcon /> : <FirstPageIcon sx={{ transform: 'rotate(180deg)' }} />}
+      </Button>
   <Drawer
     variant="permanent"
     sx={{
-      width: sidebarOpen ? 240 : 70,
+      width: sidebarOpen ? 240 : {xs: 0, md: 70},
       flexShrink: 0,
       "& .MuiDrawer-paper": {
-        width: sidebarOpen ? 240 : 70,
+        width: sidebarOpen ? 240 : {xs: 0, md: 70},
         transition: "0.3s",
         overflowX: "hidden",
         justifyContent: "space-between",
@@ -116,6 +121,8 @@ const SidePanel = () => {
     </Box>
 
   </Drawer>
+  
+    </Box>
   )
 }
 

@@ -1,23 +1,32 @@
 import React, {useContext} from 'react'
 import { ClientAuthContext } from "../context/clientAuthContext";
 import orderService from '../services/ordersService'
-import { Box, Typography, Button } from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import { useNavigate } from 'react-router-dom';
 
 const MyOrders = () => {
   const [myOrders, setMyOrders] = React.useState([]);
   const { client } = useContext(ClientAuthContext);
+  const navigate = useNavigate();
 
   React.useEffect(() => {
     const fetchedOrders = async () => {
       try {
+        if(client){
         const response = await orderService.getOrdersByClient(client.id);
         setMyOrders(response.data);
+        } else {
+          navigate('/account/');
+        }
       } catch (err) {
         console.error(err);
       }
     };
 
-    if (client?.id) fetchedOrders();
+    //if (client?.id) fetchedOrders();
+    fetchedOrders();
   }, [client]);
 
   return (

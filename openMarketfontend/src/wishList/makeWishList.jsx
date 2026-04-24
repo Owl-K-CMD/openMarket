@@ -1,13 +1,15 @@
 import React, { useContext } from "react";
 import { ClientAuthContext } from "../context/clientAuthContext";
 import wishListService from "../services/wishListService";
-import { Button } from "@mui/material";
+import Button from "@mui/material/Button";
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 
 const MakeWishList = ({commodityId, vendorId}) => {
   const { client } = useContext(ClientAuthContext);
 
-  const handleMakeWishList = async() => {
+  const handleMakeWishList = async(e) => {
+    e.stopPropagation()
+    e.preventDefault()
     try{
       if(!client){
         alert("Please login first");

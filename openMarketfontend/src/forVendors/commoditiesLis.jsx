@@ -54,7 +54,15 @@ const CommoditiesList = () => {
           </TableHead>
 
           <TableBody sx={{backgroundColor: 'rgb(21, 45, 37)', color: 'rgb(197, 231, 212)'}}>
-            {commodities.map((commodity) => (
+            {Array.isArray(commodities) && commodities.length === 0 ? (
+              <TableRow>
+                <TableCell colSpan={6} align="center">
+                  No commodities found. Please add some commodities.
+                </TableCell>
+              </TableRow>
+            ) : (
+            <>
+            {Array.isArray(commodities) && commodities.map((commodity) => (
               <TableRow key={commodity.id}>
                 <TableCell>
                   <Box component="img"
@@ -71,13 +79,14 @@ const CommoditiesList = () => {
                 <TableCell sx={{gap: 2}}>
                   <Link to={`/become-seller/edit-commodity/${commodity.id}`}
                     style={{ textDecoration: 'none', color: 'rgb(118, 185, 154)' }}>Edit</Link>
-
                 <Link to={`/become-seller/make-discount/${commodity.id}`}
                     style={{ textDecoration: 'none', color: 'rgb(118, 185, 154)' }}>Add Discount</Link>
                 </TableCell>
 
               </TableRow>
             ))}
+            </>
+            )}
           </TableBody>
 
         </Table>
@@ -86,7 +95,8 @@ const CommoditiesList = () => {
       <Link to="/become-seller/add-commodity"
       style={{ textDecoration: 'none', color: 'rgb(118, 185, 154)' }}>Add New Product</Link>
     </Box>
-  );
-};
+    
+  )
+}
 
 export default CommoditiesList;

@@ -16,17 +16,7 @@ searchCommodityRouter.get('/search', async (req, res) => {
     .populate('vendor')
     .populate('categoryId')
 
-    const query = q.toLowerCase()
-
-    const filtered = commodities.filter(c => {
-      const titleMatch = c.title?.toLowerCase().includes(query)
-      const vendorMatch = c.vendor?.name?.toLowerCase().includes(query)
-      const categoryMatch = c.categoryId?.name?.toLowerCase().includes(query)
-
-      return titleMatch || vendorMatch || categoryMatch
-    })
-
-    res.json(filtered)
+    res.json(commodities)
 
   } catch (err) {
     console.error(err)

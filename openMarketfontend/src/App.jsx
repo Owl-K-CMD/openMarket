@@ -29,7 +29,6 @@ const App = () => {
 
           <Route path="/*" element={ client ? (<BuyerLayOut />
               ) : (
-                //<div>Loading...</div>
                 <BuyerLayOut />
               )
             }

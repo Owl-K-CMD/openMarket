@@ -16,7 +16,7 @@ const Contact = () => {
   return (
     <Box sx={{ p: 4, backgroundColor: 'rgb(55, 65, 75)' }}>
       <Typography sx={{fontWeight: 'bold'}}>Contact Us</Typography>
-      <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2, mt: 2 }}>
+      <Box sx={{ display: {xs: 'block', md: 'flex'}, justifyContent: {xs: 'center', md: 'space-between'}, gap: 2, mt: 2 }}>
           <Box component="div" sx={BoxStyle}>
             <EmailIcon />
             <Box sx={{ml: 1}}>

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Box, Typography, Card, CardContent, CardMedia, Grid } from '@mui/material';
 import commodityService from './services/commoditiesServices';
 
-const HotDeals = () => {
+const HotDealsOnLargeScreen = () => {
   const [hotDeals, setHotDeals] = React.useState([]);
 
   React.useEffect(() => {
@@ -25,14 +25,14 @@ const HotDeals = () => {
   if(hotDeals === 0) return
 
   return (
-    <Box sx={{ border: 1, borderColor: 'grey.300', borderRadius: 2, margin: 2, width: '30%', mt: -15,
+    <Box sx={{ border: 1, borderColor: 'grey.300', borderRadius: 2, margin: 2, width: '100%', mt: -5,
       background: 'linear-gradient(to right, rgb(25, 9, 15), rgb(90, 99, 99))', }}>
       <Typography sx={{ fontSize: 24, fontWeight: 'bold', textAlign: 'center', whiteSpace: 'nowrap' }}>
         Hot Deals
       </Typography>
       <Grid container spacing={1} sx={{width: '100%'}}>
         {hotDeals.map((deal) => (
-          <Grid item size={6} key={deal.id} sx={{ p: 1}}>
+          <Grid size={6} key={deal.id} sx={{ p: 1}}>
             <Link to={`/commodity/${deal.id}`} style={{textDecoration: 'none', color: 'black'}}>
             <Card >
               <CardMedia
@@ -49,7 +49,6 @@ const HotDeals = () => {
                 <Typography variant="body1" color="error">
                   Discounted Price: ${deal.discountedPrice.toFixed(2)}
                 </Typography>
-                <Link to={`/commodities/${deal.id}`}>View Details</Link>
               </CardContent>
             </Card>
             </Link>
@@ -60,4 +59,4 @@ const HotDeals = () => {
   );
 };
 
-export default HotDeals;
+export default HotDealsOnLargeScreen;
