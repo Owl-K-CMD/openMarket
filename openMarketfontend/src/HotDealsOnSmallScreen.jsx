@@ -26,7 +26,7 @@ const HotDeals = () => {
     fetchedHotDeals();
   }, []);
 
-  if (hotDeals === 0) return;
+  if (hotDeals.length === 0) return;
 
   return (
     <Box

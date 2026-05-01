@@ -1,19 +1,19 @@
-import React, { useContext } from 'react'
-import { TextField, Box, Button } from '@mui/material'
-import SendIcon from '@mui/icons-material/Send';
-import { VendorAuthContext } from '../../context/vendorAuthContext'
-import { socket } from '../../socket'
-import { useUnread } from '../../context/unReadedMessageContext'
+import React, { useContext } from "react";
+import { TextField, Box, Button } from "@mui/material";
+import SendIcon from "@mui/icons-material/Send";
+import { VendorAuthContext } from "../../context/vendorAuthContext";
+import { socket } from "../../socket";
+import { useUnread } from "../../context/unReadedMessageContext";
 
 const SendMessage = ({ receiver, commodityId, conversationId }) => {
-  const { vendor } = useContext(VendorAuthContext)
-  const { setUnreadCounts } = useUnread()
-  const [text, setText] = React.useState('')
+  const { vendor } = useContext(VendorAuthContext);
+  const { setUnreadCounts } = useUnread();
+  const [text, setText] = React.useState("");
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
+    e.preventDefault();
     if (!text.trim()) return;
-    
+
     const payload = {
       sender: vendor.id,
       senderModel: "Vendor",
@@ -22,27 +22,37 @@ const SendMessage = ({ receiver, commodityId, conversationId }) => {
       text: text,
       attachments: [],
       conversationId: conversationId,
-      commodity: commodityId
-    }
+      commodity: commodityId,
+    };
 
     console.log("Sending message:", payload);
-    
+
     // Emit via socket
     socket.emit("sendMessage", payload);
-    
+
     // Reset unread count for this conversation
-    setUnreadCounts(prev => ({
+    setUnreadCounts((prev) => ({
       ...prev,
-      [conversationId]: 0
+      [conversationId]: 0,
     }));
-    
-    setText('')
-  }
+
+    setText("");
+  };
 
   return (
     <Box>
-      <form onSubmit={handleSubmit}
-        style={{ display: 'flex', flexDirection: 'row', minWidth: '100%', border: '1px solid #ccc', borderRadius: '4px', padding: '8px' }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          position: "sticky",
+          bottom: 0,
+          display: "flex",
+          flexDirection: "row",
+          width: "100%",
+          borderRadius: "4px",
+          //padding: "8px",
+        }}
+      >
         <TextField
           label="Type your message..."
           value={text}
@@ -50,12 +60,18 @@ const SendMessage = ({ receiver, commodityId, conversationId }) => {
           fullWidth
           multiline
           rows={3}
-          sx={{ border: 'none' }}
+          sx={{
+            border: "none",
+            borderRadius: "4px",
+            backgroundColor: "rgb(240, 240, 240)",
+          }}
         />
-        <Button type="submit"><SendIcon /></Button>
+        <Button type="submit">
+          <SendIcon />
+        </Button>
       </form>
     </Box>
-  )
-}
+  );
+};
 
-export default SendMessage
+export default SendMessage;

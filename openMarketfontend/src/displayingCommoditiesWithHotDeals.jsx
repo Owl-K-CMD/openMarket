@@ -36,9 +36,7 @@ const DisplayingCommoditiesWithHotDeals = () => {
         </Box>
         <DisplayingCommodities />
       </Box>
-      <Box sx={{ display: { xs: "none", md: "block"},
-        border: 1,
-        borderColor: 'blue',  }}>
+      <Box sx={{ display: { xs: "none", md: "block"}, maxWidth: "30%", }}>
         <HotDealsOnLargeScreen />
       </Box>
     </Box>

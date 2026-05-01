@@ -3,7 +3,11 @@ import { NavLink } from "react-router-dom";
 import messageService from "../../services/messageService";
 import { useParams } from "react-router-dom";
 import { VendorAuthContext } from "../../context/vendorAuthContext";
-import { Button, Box, Typography, List, ListItem, } from "@mui/material";
+import Button from "@mui/material/Button";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import List from "@mui/material/List";
+import ListItem from "@mui/material/ListItem";
 import Drawer from '@mui/material/Drawer';
 import Badge from '@mui/material/Badge';
 import { socket } from "../../socket";
@@ -17,8 +21,8 @@ const GetSender = () => {
   const { unreadCounts, setUnreadCounts } = useUnread();
 
 
-  const toggleDrawer = (value) => {
-    setOpen(value);
+  const toggleDrawer = () => {
+    setOpen(prev => !prev);
   };
 
   React.useEffect(() => {
@@ -67,30 +71,38 @@ React.useEffect(() => {
     console.log(`Sender ${s.sender.name} - ConvId: ${convId} - Unread: ${unreadCounts[convId] || 0}`);
   });
 }, [unreadCounts, sender, vendor]);
-  return (
-    <Box>
-      <Button onClick={() => toggleDrawer(true)}>Open</Button>
 
+  return (
+    <>
+    <Box>
+      <Button onClick={toggleDrawer} sx={{  }}>
+        {open ? "Close Senders" : "Open Senders"}
+      </Button>
+    </Box>
       <Drawer
-        variant="persistent"
+        //variant="persistent"
         anchor="left"
         open={open}
         onClose={() => setOpen(false)}
         ModalProps={{
-          keepMounted: true,
+          //keepMounted: true,
           disablePortal: true,
         }}
         sx={{
           position: 'relative',
           '& .MuiDrawer-paper': {
             position: 'relative',
-            width: 250,
+            //width: 250,
             backgroundColor: 'rgb(13, 31, 26)',
           },
         }}
       >
         {!Array.isArray(sender) || sender.length === 0 ? (
+          <>
           <Typography>No sender found.</Typography>
+          
+      <Button onClick={toggleDrawer}>Close</Button>
+</>
         ) : (
           <List>
             {sender.map((s, index) => {
@@ -99,13 +111,19 @@ React.useEffect(() => {
               console.log(`Conversation ${conversationId} unread count:`, unreadCount);
               
               return (
+                <>
+                <Typography>Message Senders</Typography>
                 <ListItem
                   key={s.id}
                   sx={{
+                    //display: { xs: 'none', md: 'flex' },
+                    textDecoration: "none",
+                    color: "rgb(118, 185, 154)",
                     '&.active': {
                     backgroundColor: 'rgba(0,0,0,0.08)',
                     fontWeight: 'bold',
                     borderLeft: '4px solid green',
+
                     },}}
                   component={NavLink}
                   to={`/become-seller/messages/${s.sender.id}`}
@@ -124,6 +142,8 @@ React.useEffect(() => {
                     });
                     setOpen(false);
                   }}
+
+                  onClose={toggleDrawer}
                 >
                   <Badge 
                     badgeContent={unreadCount} 
@@ -135,12 +155,13 @@ React.useEffect(() => {
                     </Typography>
                   </Badge>
                 </ListItem>
+                </>
               );
             })}
           </List>
         )}
       </Drawer>
-    </Box>
+      </>
   );
 };
 

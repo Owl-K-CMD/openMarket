@@ -7,6 +7,7 @@ import commoditiesService from "./services/commoditiesServices";
 import MakeWishList from "./wishList/makeWishList";
 import AddToCartButton from "./cart/addToCart";
 import DisplayingCommodities from "./displayingCommodities";
+import DisplayingCommoditiesWithAttributes from "./DisplayingCommoditiesWithAttributes";
 
 const Commodity = () => {
   const [commodity, setCommodity] = React.useState(null);
@@ -110,6 +111,7 @@ const Commodity = () => {
             {commodity.stock} in stock
           </Typography>
           <Typography>{commodity.description}</Typography>
+          <DisplayingCommoditiesWithAttributes commodity={commodity} />
           <MakeWishList
             commodityId={commodity.id}
             vendorId={commodity.vendor.id}

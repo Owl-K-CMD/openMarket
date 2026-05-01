@@ -10,6 +10,7 @@ import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
 import MenuOpenIcon from "@mui/icons-material/MenuOpen";
 import Button from "@mui/material/Button";
 import SearchIcon from "@mui/icons-material/Search";
+import HomeIcon from '@mui/icons-material/Home';
 
 import { useContext } from "react";
 import SearchBox from "./searchBox";
@@ -55,13 +56,15 @@ const SecondNavBarWithMessageAccount = ({ onSearchClick }) => {
         maxWidth: '100%'
       }}
     >
+      <Box sx={{ display: { xs: "flex", md: "none" } }}>
       <Button onClick={toggleDrawer}>
         <MenuOpenIcon sx={{ display: { xs: "block", md: "none" }, mr: 1 }} />
       </Button>
         <HomeDrawer open={isDrawerOpen} onClose={toggleDrawer} />
-        <Link style={{ ...LinkStyle, display: { xs: "block", md: "none" } }} to="/">
-          Home
+        <Link style={{ ...LinkStyle, }} to="/">
+          <HomeIcon />
         </Link>
+        </Box>
 
       <Box
         sx={{
