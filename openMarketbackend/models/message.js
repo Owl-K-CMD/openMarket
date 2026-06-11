@@ -21,6 +21,14 @@ const messageSchema = new mongoose.Schema({
 
 }, { timestamps: true });
 
+messageSchema.index({ conversationId: 1, date: -1 });
+messageSchema.index({ sender: 1, senderModel: 1 });
+messageSchema.index({ receiver: 1, receiverModel: 1 });
+messageSchema.index({ commodity: 1 });
+messageSchema.index({ sender: 1, isRead: 1 });
+messageSchema.index({ receiver: 1, isRead: 1 });
+
+
 messageSchema.set('toJSON', {
   transform: (doc, ret) => {
     ret.id = ret._id.toString()

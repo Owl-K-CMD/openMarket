@@ -1,18 +1,35 @@
-import react from "react";
+import React from "react";
+import { useContext } from "react";
+import { Link, useNavigate } from "react-router-dom";
+
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import Typography from "@mui/material/Typography";
 import Divider from "@mui/material/Divider";
-import { Link } from "react-router-dom";
+
 import clientService from "../services/clientAuthServices";
-import { useContext } from "react";
+import MailTo from "../utils/MailTo"
+import IsWaiting from "../isWaiting"
+
 import { ClientAuthContext } from "../context/clientAuthContext";
 import { styleLink } from "./clientAuth";
 
+import {
+    ValidateAddress,
+    ValidateEmail,
+    ValidateName,
+    ValidatePassword,
+    ValidatePhoneNumber,
+    ValidateProfilePicture,
+    } from "../utils/registrationValidation";
+
+
 const CreateClients = () => {
   const { login } = useContext(ClientAuthContext);
-  const [formData, setFormData] = react.useState({
+  const [errors, setErrors] = React.useState({});
+  const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [formData, setFormData] = React.useState({
     name: "",
     profilePicture: "" || null,
     phoneNumber: "",
@@ -21,10 +38,38 @@ const CreateClients = () => {
     address: "",
   });
 
+  const navigate= useNavigate();
+
   const handleCreateClient = async (e) => {
     e.preventDefault();
 
     const data = new FormData();
+    const newError = {};
+
+    const emailError = ValidateEmail(formData.email);
+    if (emailError) newError.email = emailError;
+
+    const passwordError = ValidatePassword(formData.password);
+    if (passwordError) newError.password = passwordError;
+
+    const nameError = ValidateName(formData.name);
+    if (nameError) newError.name = nameError;
+
+    const addressError = ValidateAddress(formData.address);
+    if (addressError) newError.address = addressError;
+
+    const phoneNumberError = ValidatePhoneNumber(formData.phoneNumber);
+    if (phoneNumberError) newError.phoneNumber = phoneNumberError;
+
+    const profilePictureError = ValidateProfilePicture(formData.profilePicture);
+    if (profilePictureError) newError.profilePicture = profilePictureError;
+
+    setErrors(newError);
+
+    if (Object.keys(newError).length > 0) {
+      console.log("Validation errors:", newError);
+      return;
+    }
 
     data.append("name", formData.name);
     data.append("address", formData.address);
@@ -36,13 +81,14 @@ const CreateClients = () => {
     }
 
     try {
+      setIsSubmitting(true);
       const response = await clientService.signUpClient(data);
-
-      login(response.client, response.token, response.refreshToken);
-      console.log(
-        "Client token stored in localStorage:",
-        localStorage.getItem("clientToken"),
-      );
+      console.log("Signup successiful:", response)
+      navigate("/authanticate/mail-to", {
+  state: {
+    email: formData.email,
+  },
+})
       console.log("Client created:", response.data);
     } catch (error) {
       console.error("Error creating client:", error);
@@ -52,6 +98,8 @@ const CreateClients = () => {
         console.error("Response status:", error.response.status);
         console.error("Response headers:", error.response.headers);
       }
+    } finally {
+      setIsSubmitting(false)
     }
   };
 
@@ -63,6 +111,15 @@ const CreateClients = () => {
       [name]: value,
     }));
   };
+
+  if (isSubmitting) {
+  return (
+    <Box >
+      <IsWaiting />
+    </Box>
+  );
+}
+
   return (
     <Box
       sx={{
@@ -78,7 +135,7 @@ const CreateClients = () => {
             <Divider sx={{ my: 2 }} />
       <Box>
         Already have account?{" "}
-        <Link style={styleLink} to="/account/">
+        <Link style={styleLink} to="/authanticate/">
           Login
         </Link>
       </Box>
@@ -98,24 +155,32 @@ const CreateClients = () => {
           label="Enter Name"
           variant="outlined"
           onChange={handleChange}
+          error={!!errors.name}
+          helperText={errors.name}
         />
         <TextField
           name="address"
           label="Enter Location"
           variant="outlined"
           onChange={handleChange}
+          error={!!errors.address}
+          helperText={errors.address}
         />
         <TextField
           name="phoneNumber"
           label="Enter phone number"
           variant="outlined"
           onChange={handleChange}
+          error={!!errors.phoneNumber}
+          helperText={errors.phoneNumber}
         />
         <TextField
           name="email"
           label="Enter Email"
           variant="outlined"
           onChange={handleChange}
+          error={!!errors.email}
+          helperText={errors.email}
         />
         <TextField
           name="password"
@@ -123,6 +188,8 @@ const CreateClients = () => {
           variant="outlined"
           type="password"
           onChange={handleChange}
+          error={!!errors.password}
+          helperText={errors.password}
         />
         <input
           accept="image/*"
@@ -132,11 +199,13 @@ const CreateClients = () => {
           onChange={(e) =>
             setFormData({ ...formData, profilePicture: e.target.files[0] })
           }
+          error={!!errors.profilePicture}
+          helpertext={errors.profilePicture}
         />
         <label htmlFor="profile-picture-upload">
           <Button
             variant="contained"
-            component="span" //sx={{ backgroundColor: "rgb(20, 29, 40)", color: "white" }}
+            component="span"
             sx={{
               border: 1,
               borderColor: "grey.500",

@@ -1,6 +1,6 @@
 import react from 'react';
 import { Link } from 'react-router-dom';
-import { Box } from '@mui/material';
+import Box from '@mui/material/Box';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -15,15 +15,38 @@ import commoditiesService from "../services/commoditiesServices";
 const CommoditiesList = () => {
 
   const [commodities, setCommodities] = react.useState([]);
+  const [cursor, setCursor] = react.useState(null);
+  const [hasMore, setHasMore] = react.useState(true);
   const { vendor } = useContext(VendorAuthContext);
 
   react.useEffect(() => {
 
     const fetchCommodities = async () => {
       try {
-        const data = await commoditiesService.getCommoditiesByVendor(vendor.id);
-        console.log('available commodities:', data)
-        setCommodities(data);
+        const data = await commoditiesService.getCommoditiesByVendor(vendor.id, cursor);
+        
+        const newItems =
+        data.items || data;
+
+      setCommodities(prev => {
+        const existingIds = new Set(
+          prev.map(item => item.id)
+        );
+
+        const filteredItems =
+          newItems.filter(
+            item => !existingIds.has(item.id)
+          );
+
+        return [
+          ...prev,
+          ...filteredItems
+        ];
+      });
+
+        setCursor(data.nextCursor);
+        setHasMore(data.hasMore)
+    
       } catch (error) {
         console.error("Error fetching commodities:", error);
       }
@@ -63,7 +86,7 @@ const CommoditiesList = () => {
             ) : (
             <>
             {Array.isArray(commodities) && commodities.map((commodity) => (
-              <TableRow key={commodity.id}>
+              <TableRow key={commodity._id}>
                 <TableCell>
                   <Box component="img"
                     src={commodity.image}

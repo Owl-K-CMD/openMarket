@@ -1,15 +1,17 @@
 import React from "react";
 import { useContext } from "react";
 
-import { Box, Typography, Button, TextField } from "@mui/material";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
+import Box from "@mui/material/Box";
 import NotificationsNoneIcon from "@mui/icons-material/NotificationsNone";
 import KeyboardBackspaceIcon from "@mui/icons-material/KeyboardBackspace";
 
 import SidePanel from "./sidePanel";
 import { Link, Routes, Route } from "react-router-dom";
-import VendorLogin from "./vendorLogin";
-import CreateVendors from "./createVendors";
-import Profile from "./profile";
+import Profile from "./vendorAuth/vendorProfile";
+import VendorAuth from "./vendorAuth/vendorAuth";
 import { VendorAuthContext } from "../context/vendorAuthContext";
 import AddNewCommodities from "./addNewComodities";
 import Dashboard from "./dashboard";
@@ -18,6 +20,7 @@ import DisplayingOrder from "./orderDisplay";
 import Message from "./messages/message";
 import EditCommodity from "./editCommodities";
 import AddDiscount from "./addDiscount";
+import Wallet from "./wallet";
 
 const BecomeSellerHome = () => {
   const [isVendorLogin, setIsVendorLogin] = React.useState(true);
@@ -54,15 +57,14 @@ const BecomeSellerHome = () => {
       </Link>
       {vendor ? (
         <Box component="div"
-         sx={{
-           display: "flex",
+          sx={{
+            display: "flex",
             width: "100%",}}
             >
           <SidePanel />
           <Box  component="div"
             sx={{
               flexGrow: 1,
-              p: 1,
               background:
                 "linear-gradient(to right, rgb(12, 31, 24), rgb(0, 10, 5))",
               color: "white",
@@ -75,32 +77,20 @@ const BecomeSellerHome = () => {
               <Route path="/add-commodity" element={<AddNewCommodities />} />
               <Route path="/" element={<Dashboard />} />
               <Route path="/product" element={<CommoditiesList />} />
-              <Route path="/profile" element={<Profile />} />
+              <Route path="/vendorAuthenticate" element={<VendorAuth />} />
+              <Route path="/vendor-profile/" element={<Profile />} />              
               <Route path="/orders" element={<DisplayingOrder />} />
-              {/*<Route path="/messages/:clientId" element={<Message />} />*/}
               <Route path="/messages" element={<Message />} />
               <Route path="/messages/:clientId" element={<Message />} />
               <Route path="/edit-commodity/:id" element={<EditCommodity />} />
               <Route path="/make-discount/:id" element={<AddDiscount />} />
+              <Route path="/wallet" element={<Wallet />} />
             </Routes>
           </Box>
         </Box>
       ) : (
         <>
-          <p>Create an account or log in to become a seller.</p>
-
-          <Box sx={{ display: "flex", gap: 2, mb: 4 }}>
-            <Link to="/become-seller/auth" onClick={toggleForm}>
-              {isVendorLogin ? "Create an Account" : "Log In"}
-            </Link>
-          </Box>
-
-          <Routes>
-            <Route
-              path="auth"
-              element={isVendorLogin ? <VendorLogin /> : <CreateVendors />}
-            />
-          </Routes>
+        <VendorAuth />
         </>
       )}
     </Box>

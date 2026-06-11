@@ -1,8 +1,9 @@
 const Cart= require('../models/cart');
 const express = require('express');
 const cartRouterDelete = express.Router()
+const { deleteCartLimiter } = require("../middleware/rateLimiter")
 
-cartRouterDelete.delete('/deleteById/:id', async(req, res) => {
+cartRouterDelete.delete('/deleteById/:id', deleteCartLimiter, async(req, res) => {
   try {
     const cartToDelete = await Cart.findByIdAndDelete(req.params.id);
         if (!cartToDelete) {

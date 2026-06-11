@@ -1,8 +1,9 @@
 const express = require('express');
 const orderRouter = express.Router();
 const Order = require('../models/order');
+const { getOrdersLimiter } = require('../middleware/rateLimiter');
 
-orderRouter.get('/getOrderByClient/:clientId', async (req, res) => {
+orderRouter.get('/getOrderByClient/:clientId',getOrdersLimiter, async (req, res) => {
   try {
     const { clientId } = req.params;
 
@@ -25,7 +26,7 @@ orderRouter.get('/getOrderByClient/:clientId', async (req, res) => {
   }
 });
 
-orderRouter.get('/getOrderById/:orderId', async (req, res) => {
+orderRouter.get('/getOrderById/:orderId',getOrdersLimiter, async (req, res) => {
   try {
     const order = await Order.findById(req.params.orderId)
       .populate('items.commodity')
@@ -43,7 +44,7 @@ orderRouter.get('/getOrderById/:orderId', async (req, res) => {
   }
 });
 
-orderRouter.get('/getOrderByVendor/:vendorId', async (req, res) => {
+orderRouter.get('/getOrderByVendor/:vendorId',getOrdersLimiter, async (req, res) => {
   try {
     const { vendorId } = req.params;
 

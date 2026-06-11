@@ -17,6 +17,8 @@ const categorySchema = new mongoose.Schema({
     default: []
   }
 });
+categorySchema.index({ name: 1 });
+
 
 categorySchema.set('toJSON', {
   transform: (doc, ret) => {

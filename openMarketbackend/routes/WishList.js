@@ -2,11 +2,14 @@ const wishList = require('../models/wishList');
 const WishList = require('../models/wishList');
 const Express= require('express');
 const WishListRouter= Express.Router();
+const { wishListLimiter } = require('../middleware/rateLimiter')
 
-WishListRouter.get('/getWishListById/:Id', async(req, res) =>{
+WishListRouter.get('/getWishListById/:Id',wishListLimiter, async(req, res) =>{
   try{
 
     const wishList = await WishList.findById(req.params.Id)
+    .select('client commodity vendor')
+    .lean();
 
     if (!wishList) {
       return res.json(null)
@@ -19,7 +22,7 @@ WishListRouter.get('/getWishListById/:Id', async(req, res) =>{
   }
 })
 
-WishListRouter.get('/gettingWishListByClient/:ClientId', async(req, res) => {
+WishListRouter.get('/gettingWishListByClient/:ClientId',wishListLimiter, async(req, res) => {
   try{
     const { ClientId } = req.params
 
@@ -28,10 +31,13 @@ WishListRouter.get('/gettingWishListByClient/:ClientId', async(req, res) => {
     }
 
     const wishList = await WishList.find({client: ClientId})
-    .populate('client', 'name')
-    .populate('commodity', 'title')
-    .populate('vendor', 'name')
-    .populate('commodity', 'images')
+    .populate({
+      path: 'client', select: 'name'})
+    .populate({path: 'commodity', select: 'title'})
+    .populate({path: 'vendor', select: 'name'})
+    .populate({path: 'commodity', select: 'images'})
+    .select('client commodity vendor')
+    .lean()
 
     res.json(wishList)
   } catch(err) {
@@ -40,7 +46,7 @@ WishListRouter.get('/gettingWishListByClient/:ClientId', async(req, res) => {
   }
 })
 
-WishListRouter.get('/gettingWishListByVendor/:VendorId', async(req, res) => {
+WishListRouter.get('/gettingWishListByVendor/:VendorId',wishListLimiter, async(req, res) => {
   try{
     const { VendorId } = req.params
 
@@ -49,10 +55,12 @@ WishListRouter.get('/gettingWishListByVendor/:VendorId', async(req, res) => {
     }
 
     const wishList = await WishList.find({vendor: VendorId})
-    .populate('client', 'name')
-    .populate('commodity', 'title')
-    .populate('vendor', 'name')
-    .populate('commodity', 'images')
+    .populate({path: 'client', select: 'name'})
+    .populate({path: 'commodity', select: 'title'})
+    .populate({path: 'vendor', select: 'name'})
+    .populate({path: 'commodity', select: 'images' })
+    .select('client commodity vendor')
+    .lean();
 
     res.json(wishList)
   } catch(err) {
@@ -60,7 +68,7 @@ WishListRouter.get('/gettingWishListByVendor/:VendorId', async(req, res) => {
   }
 })
 
-WishListRouter.post('/postWishList', async(req, res) => {
+WishListRouter.post('/postWishList',wishListLimiter, async(req, res) => {
   try{
     const { client, vendor, commodity } = req.body;
     if(!client) {}
@@ -79,7 +87,7 @@ WishListRouter.post('/postWishList', async(req, res) => {
   }
 })
 
-WishListRouter.delete('/deleteWishList/:wishListId', async (req, res) => {
+WishListRouter.delete('/deleteWishList/:wishListId',wishListLimiter, async (req, res) => {
   try{
     const { wishListId } = req.params;
 

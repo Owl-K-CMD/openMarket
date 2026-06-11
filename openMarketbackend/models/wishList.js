@@ -6,6 +6,10 @@ const wishListSchema = new mongoose.Schema({
   vendor: { type: mongoose.Schema.Types.ObjectId, ref: "Vendor" },
 }, { timestamps: true });
 
+wishListSchema.index({ client: 1, createdAt: -1 });
+wishListSchema.index({ vendor: 1, createdAt: -1 });
+wishListSchema.index({ commodity: 1, createdAt: -1 });
+
 wishListSchema.set('toJSON', {
   transform: (doc, ret) => {
     ret.id = ret._id.toString()

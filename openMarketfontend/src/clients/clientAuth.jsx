@@ -1,9 +1,12 @@
 import React from "react";
 import { Route, Routes, Link } from "react-router-dom";
-import { Box, Typography } from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
 import ClientLogin from "./clientAuthLogin";
 import CreateClient from "./clientAuthSignUp";
 import ClientProfile from "./clientProfile";
+import VerifyEmail from "../utils/verifyEmail";
+import MailTo from "../utils/MailTo"
 import { ClientAuthContext } from "../context/clientAuthContext";
 
 export const styleLink = {
@@ -22,8 +25,8 @@ const ClientAuth = () => {
 
   return (
     <Box component="div" sx={{ display: "flex", flexDirection: "column", alignItems: "center", pt: 4,
-       background: 'linear-gradient(to right, rgb(1, 11, 24), rgb(0, 0, 12))', color: 'white',
-     }}>
+        background: 'linear-gradient(to right, rgb(1, 11, 24), rgb(0, 0, 12))', color: 'white',
+      }}>
       {client ? (
         <ClientProfile />
       ) : (
@@ -31,6 +34,8 @@ const ClientAuth = () => {
           <Routes>
             <Route path="" element={<ClientLogin />} />
             <Route path="singup" element={<CreateClient />} />
+            <Route path="verify-email/:token" element={<VerifyEmail type="client"  />} />
+            <Route path="mail-to" element={<MailTo />} />
           </Routes>
         </>
       )}

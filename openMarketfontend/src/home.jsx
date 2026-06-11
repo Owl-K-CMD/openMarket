@@ -34,7 +34,7 @@ const Home = () => {
         Quality, variety, and great prices all in one place.
       </Typography>
       <Typography variant="h5" align="center" sx={{ mt: 2, fontStyle: 'italic', color: 'rgb(200, 200, 255)' }}>
-      Open Market provives also a platform for vendors to sell their products and reach a wider audience.
+      Open Market provides also a platform for vendors to sell their products and reach a wider audience.
       Join us today and experience the best of online shopping! 
       <Link style={LinkStyle} to="/become-seller">
       <Button sx={ButtonStyle}>Become a Seller</Button></Link>

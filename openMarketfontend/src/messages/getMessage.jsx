@@ -17,7 +17,7 @@ const GetMessage = () => {
 
   React.useEffect(() => {
     if (!client) {
-      navigate("/account/");
+      navigate("/authanticate/");
     }
   }, [client, navigate]);
 
@@ -30,7 +30,7 @@ const GetMessage = () => {
       <Box sx={{ display: { xs: "none", md: "block" } }}>
         <GetAllVendor />
       </Box>
-      <Button onClick={toggleDrawer}>Select Receiver</Button>
+      <Button sx={{ display: { sx: "block", md: "none"}}} onClick={toggleDrawer}>Select Receiver</Button>
       <GetVendorDrawer open={isDrawerOpen} onClose={toggleDrawer} />
       <Messages />
     </Box>

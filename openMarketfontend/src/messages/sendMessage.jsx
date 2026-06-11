@@ -27,6 +27,7 @@ const SendMessage = ({ vendorId, commodityId }) => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    console.log("Handle submit called ");
     try {
       const payload = {
         sender: client.id,
@@ -42,8 +43,11 @@ const SendMessage = ({ vendorId, commodityId }) => {
         commodity: commodityId,
       };
 
+      console.log("Payload for sending message:", payload);
       const conversationId = `${client.id}_${vendorId}`;
-      const response = //await messageService.sendMessage(payload)
+      //const response = //await messageService.sendMessage(payload)
+      
+      console.log("conversationID:", conversationId);
         socket.emit("sendMessage", payload);
 
       setUnreadCounts((prev) => ({
@@ -63,6 +67,7 @@ const SendMessage = ({ vendorId, commodityId }) => {
       }
     }
   };
+  //console.log("Socket connected:", socket.connected);
   return (
     <Box  sx={{position: 'sticky', bottom: 0, backgroundColor: "background.paper",}}>
       <form

@@ -1,14 +1,22 @@
 import {useContext} from "react";
-import vendorService from "../services/vendorService";
+import vendorService from "../../services/vendorService";
+import { styleLink } from "../../clients/clientAuth";
+import { Link } from "react-router-dom";
 import react from "react";
-import { Button, Box, TextField } from "@mui/material";
-import { VendorAuthContext } from "../context/vendorAuthContext";
+import TextField from "@mui/material/TextField";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Divider from "@mui/material/Divider";
+import Button from "@mui/material/Button";
+import { VendorAuthContext } from "../../context/vendorAuthContext";
 import { useNavigate } from "react-router-dom";
+import IsWaiting from "../../isWaiting";
 
 
 
 const VendorLogin = () => {
   const { login } = useContext(VendorAuthContext);
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
   const navigate = useNavigate();
   const [credentials, setCredentials] = react.useState({
     email: '',
@@ -20,9 +28,8 @@ const VendorLogin = () => {
   e.preventDefault();
 
   try {
+    setIsSubmitting(true)
     const response = await vendorService.loginVendor(credentials);
-
-    console.log("Login successful:", response);
 
     login(response.vendor, response.token);
 
@@ -30,13 +37,37 @@ const VendorLogin = () => {
 
   } catch (error) {
     console.error("Login failed:", error);
+  } finally {
+    setIsSubmitting(false)
   }
 };
 
+if (isSubmitting) {
   return (
+    <Box>
+    <IsWaiting />
+    </Box>
+  )
+  }
+  return (
+    <Box sx={{ borderRadius: 2, p: 4, "& .MuiInputLabel-root.Mui-focused": { color: "rgba(200, 200, 200, 0.5)", }, 
+    "& .MuiInputBase-root": { color: "white", fontSize: 19 },
+      background: 'linear-gradient(to right, rgb(1, 11, 24), rgb(250, 250, 212))' }}>
+      <Typography sx={{alignSelf: 'center', fontSize: 20, fontWeight: 600}}>
+        Login to your account
+        </Typography>
+      <Divider sx={{ my: 2 }} />
+      <Box>
+        Or new here?{" "}
+        <Link style={styleLink} to="/become-seller/vendorSignup">
+          sign up
+        </Link>
+      </Box>
     <Box
       component="form" onSubmit={handleLogin}
-      sx={{ '& > :not(style)': { m: 1, width: '100%' } }}
+      //sx={{ '& > :not(style)': { m: 1, width: '100%' } }}
+      
+        sx={{ "& > :not(style)": { m: 1, display: 'flex', flexDirection: 'row',} }}
       noValidate
       autoComplete="off"
     >
@@ -60,6 +91,7 @@ const VendorLogin = () => {
         onChange={(e) => setCredentials({ ...credentials, password: e.target.value })}
       />
       <Button variant="contained" type="submit">Login</Button>
+    </Box>
     </Box>
   );
 };

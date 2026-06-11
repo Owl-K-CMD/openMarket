@@ -67,7 +67,7 @@ useEffect(() => {
 
   socket.emit("joinUserRoom", userId);
 
-//  console.log("Joined room for user:", userId);
+  console.log("Joined room for user:", userId);
 
   return () => {
     socket.emit("leaveUserRoom", userId);

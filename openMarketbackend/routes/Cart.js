@@ -4,21 +4,43 @@ const cartRouter = express.Router()
 const config = require('../utils/config');
 const Commodities = require('../models/commodities')
 const Order = require('../models/order');
+const mongoose = require('mongoose');
+const { getCartLimiter, updateCartLimiter,  } = require('../middleware/rateLimiter');
+const redisCrient = require('../utils/redis');
 
-cartRouter.get('/getCartByClient/:client', async(req, res) => {
+cartRouter.get('/getCartByClient/:client', getCartLimiter, async(req, res) => {
   try {
+
+    const cachedKey = `cart:client:${req.params.client}`;
+    const cachedCart = await redisCrient.get(cachedKey);
+
+    if (cachedCart) {
+      console.log('Serving cart from cache');
+      return res.json(JSON.parse(cachedCart));
+    }
     const response = await Cart.find({ client: req.params.client })
-    .populate('commodity')
+    .populate({
+      path: 'commodity',
+      select: 'title unitPrice quantity',
+    })
+    .select('commodity unitPrice count')
+    .lean();
+    await redisCrient.set(cachedKey, JSON.stringify(response), 'EX', 3600);
     res.json(response)
   } catch(err) {
     res.status(500).json({ message: err.message });
   }
 })
 /*
-cartRouter.get('/getCartByVendor/:vendor', async (req, res) => {
+cartRouter.get('/getCartByVendor/:vendor', getCartLimiter, async (req, res) => {
   try {
     const response = await Cart.find({ vendor: req.params.vendor })
-      .populate('commodity');
+      .populate({
+      path: 'commodity',
+      select: 'title unitPrice quantity',
+      });
+
+      .select('commodity unitPrice count')
 
     res.json(response);
   } catch (err) {
@@ -27,9 +49,8 @@ cartRouter.get('/getCartByVendor/:vendor', async (req, res) => {
   }
 });
 */
-const mongoose = require('mongoose');
 
-cartRouter.post('/addToCart', async (req, res) => {
+cartRouter.post('/addToCart', updateCartLimiter, async (req, res) => {
   try {
     const { clientId, commodityId } = req.body;
 
@@ -40,16 +61,28 @@ cartRouter.post('/addToCart', async (req, res) => {
     const clientObjectId = new mongoose.Types.ObjectId(clientId);
     const commodityObjectId = new mongoose.Types.ObjectId(commodityId);
 
-    const commodity = await Commodities.findById(commodityObjectId);
+    const cachedKey = `cart:client:${clientId}`;
+
+    const commodity = await Commodities.findById(commodityObjectId)
+    .select('vendor unitPrice');
 
     if (!commodity) {
       return res.status(404).json({ message: 'Commodity not found' });
     }
 
-    const existingInCart = await Cart.findOne({
+    const existingInCart = await Cart.findOneAndUpdate({
       client: clientObjectId,
       commodity: commodityObjectId
-    });
+    },
+    {
+      $inc: {
+        count: 1
+      }
+    },
+    {
+      after: true
+    }
+    );
 
     if (existingInCart) {
       existingInCart.count += 1;
@@ -73,65 +106,6 @@ cartRouter.post('/addToCart', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(500).json({ message: 'Failed to add to cart' });
-  }
-});
-
-cartRouter.post('/checkout', async (req, res) => {
-  try {
-    const { clientId } = req.body;
-
-    if (!clientId) {
-      return res.status(400).json({ message: 'clientId is required' });
-    }
-
-    const clientObjectId = new mongoose.Types.ObjectId(clientId);
-
-    const cartItems = await Cart.find({ client: clientObjectId });
-
-    if (cartItems.length === 0) {
-      return res.status(400).json({ message: 'Cart is empty' });
-    }
-
-    const grouped = {};
-
-    for (const item of cartItems) {
-      const vendorId = item.vendor.toString();
-
-      if (!grouped[vendorId]) {
-        grouped[vendorId] = [];
-      }
-
-      grouped[vendorId].push({
-        commodity: item.commodity,
-        quantity: item.count,
-        unitPrice: item.unitPrice
-      });
-    }
-
-    for (const vendorId in grouped) {
-      const items = grouped[vendorId];
-
-      const totalAmount = items.reduce(
-        (sum, item) => sum + item.unitPrice * item.quantity,
-        0
-      );
-
-      await Order.create({
-        client: clientObjectId,
-        vendor: new mongoose.Types.ObjectId(vendorId),
-        items,
-        totalAmount,
-        status: 'pending'
-      });
-    }
-
-    await Cart.deleteMany({ client: clientObjectId });
-
-    res.json({ message: 'Orders created successfully' });
-
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ message: 'Checkout failed' });
   }
 });
 

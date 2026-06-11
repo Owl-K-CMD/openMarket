@@ -2,10 +2,28 @@ import axios from 'axios';
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/vendor`;
 
-const getVendors = async () => {
+const verifyEmail = async (token) => {
   try {
-    const response = await axios.get(API_URL);
+    const response = await axios.get(`${API_URL}/verify-email/${token}`);
     return response.data;
+  } catch (error) {
+    console.error('Error verifying email:', error);
+    throw error;
+  }
+};
+const getVendors = async (lastVendorId = null, limit = 20) => {
+  try {
+    const response = await axios.get(API_URL, {
+      params: {
+        lastVendorId,
+        limit
+      }
+    });
+    return {
+      items: response.data.vendors,
+      nextCursor: response.data.nextCursor,
+      hasMore: response.data.hasMore,
+    };
   } catch (error) {
     console.error('Error fetching vendors:', error);
     throw error;
@@ -51,4 +69,4 @@ const getVendorById = async (id) => {
   }
 };
 
-export default { getVendors, addVendor, deleteVendor, getVendorById, loginVendor };  
+export default { getVendors, addVendor, deleteVendor, getVendorById, loginVendor, verifyEmail };  

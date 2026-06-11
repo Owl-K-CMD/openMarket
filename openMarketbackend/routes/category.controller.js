@@ -6,7 +6,10 @@ const uploadToS3  = require('../utils/uploadTos3');
 
 CategoriesRouter.get('/categories', async (req, res) => {
   try {
-    const categories = await Category.find();
+    const categories = await Category.find().lean();
+    //if(!categories){
+      //return
+    //}
     res.json(categories);
   } catch (error) {
     res.status(500).json({ error: error.message });

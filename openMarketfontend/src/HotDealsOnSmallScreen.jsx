@@ -7,15 +7,32 @@ import commodityService from "./services/commoditiesServices";
 
 const HotDeals = () => {
   const [hotDeals, setHotDeals] = React.useState([]);
+  const [cursor, setCursor] = React.useState([]);
+  const [hasMore, setHasMore] = React.useState(true);
 
   React.useEffect(() => {
     const fetchedHotDeals = async () => {
       try {
-        const commodities = await commodityService.getCommodities();
-        const hotDeals = commodities.filter(
-          (commodity) => commodity.discountedPrice < commodity.unitPrice,
+        const data = await commodityService.getCommodities(cursor);
+        const commodities = data.items || [];
+        const hotDealsItems = commodities.filter(
+          (commodity) =>
+            commodity.discountedPrice &&
+            commodity.discountedPrice < commodity.unitPrice,
         );
-        setHotDeals(hotDeals);
+
+        setHotDeals((prev) => {
+          const existingIds = new Set(prev.map((item) => item.id));
+
+          const filteredItems = hotDealsItems.filter(
+            (item) => !existingIds.has(item.id),
+          );
+
+          return [...prev, ...filteredItems];
+        });
+
+        setCursor(data.nextCursor);
+        setHasMore(data.hasMore);
       } catch (error) {
         console.error("Error fetching hot deals:", error);
         if (error.response && error.response.status === 404) {

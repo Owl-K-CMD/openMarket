@@ -10,16 +10,23 @@ import Drawer from '@mui/material/Drawer';
 import FirstPageIcon from '@mui/icons-material/FirstPage';
 import IconButton from '@mui/material/IconButton';
 import Badge from '@mui/material/Badge';
+import SenderSkeleton from "../skeletons/senderSkeleton";
 
 import {useUnread} from '../context/unReadedMessageContext'
 import { ClientAuthContext } from '../context/clientAuthContext';
 import { socket } from "../socket";
+import { useQuery } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 
 const GetAllVendor  = () => {
-  const [vendor, setVendor] = React.useState(null)
-  const [vendors, setVendors] = React.useState([])
+  //const [vendors, setVendors] = React.useState([])
   const [sidebarOpen, setSidebarOpen] = React.useState(true)
   const { unreadCounts, setUnreadCounts } = useUnread();
+  //const [cursor, setCursor] = React.useState(null);
+  //const [hasMore, setHasMore] = React.useState(true);
+  //const [loading, setLoading] = React.useState(true);
+
+  const queryClient = useQueryClient();
 
   const { client } = React.useContext(ClientAuthContext);
   
@@ -28,29 +35,29 @@ const GetAllVendor  = () => {
     }
 
 
-  React.useEffect(() => {
-    const fechtVendor = async () => {
-      try {
-        const data = await vendorService.getVendors()
-        setVendor(data)
-      } catch (error) {
-        console.error('Error fetching vendor:', error)
-        if (error.response) {
-          console.error('Response data:', error.response.data)
-          console.error('Response status:', error.response.status)
-          console.error('Response headers:', error.response.headers)
-        }
-      }
+  const fetchVendors = async () => {
+    try {
+      const data = await vendorService.getVendors();
+
+      return data.items || data;
+    } catch (error) {
+      console.error('Error fetching vendors:', error);
+      return [];
     }
-    fechtVendor()
-  }, [])
+  }
+
+  const { data: vendors = [], isLoading: loading } = useQuery({
+    queryKey: ["vendors"],
+    queryFn: fetchVendors,
+    enabled: !!client?.id,
+    staleTime: 5 * 60 * 1000,
+  });
+
 
   React.useEffect(() => {
-  console.log("CLIENT unreadCounts:", unreadCounts);
 
   vendors.forEach(v => {
-    const convId = `${client?.id}_${v.id}`;
-    //console.log(`Vendor ${v.name} -> ${convId}:`, unreadCounts[convId] || 0);
+    const convId = `${client?.id}_${v._id}`;
   });
 }, [unreadCounts, vendors, client]);
 
@@ -85,15 +92,20 @@ const GetAllVendor  = () => {
   )}
 </IconButton>
 </Box>
-    {vendor && vendor.map((v, index) => {
-      const conversationId = `${client.id}_${v.id}`;
+{loading ? (
+        [80, 120, 90, 100, 100, 70].map((width, index) => (
+          <SenderSkeleton key={index} width={width}/>
+          ))
+        ) : (
+    vendors.map((v, index) => {
+      const conversationId = `${client.id}_${v._id}`;
       const unreadCount = unreadCounts[conversationId] || 0;
 
       return (
       <ListItem
-  key={v.id}
+  key={v._id}
   component={NavLink}
-  to={`/messages/${v.id}`}
+  to={`/messages/${v._id}`}
   sx={{
     '&.active': {
       backgroundColor: 'rgba(0,0,0,0.08)',
@@ -102,7 +114,7 @@ const GetAllVendor  = () => {
     }
   }}
   onClick={() => {
-    const convId = `${client.id}_${v.id}`;
+    const convId = `${client.id}_${v._id}`;
 
     setUnreadCounts(prev => ({
       ...prev,
@@ -123,7 +135,7 @@ const GetAllVendor  = () => {
     <span>{index + 1}. {v.name}</span>
   </Badge>
 </ListItem>
-)})}
+)}))}
     </Drawer>
   );
 };

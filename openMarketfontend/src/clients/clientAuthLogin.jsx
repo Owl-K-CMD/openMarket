@@ -7,6 +7,8 @@ import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
 import Divider from "@mui/material/Divider";
 import Typography from "@mui/material/Typography";
+
+import IsWaiting from "../isWaiting";
 import { ClientAuthContext } from "../context/clientAuthContext";
 import { useNavigate } from "react-router-dom";
 import { styleLink } from "./clientAuth";
@@ -14,6 +16,7 @@ import { styleLink } from "./clientAuth";
 const ClientLogin = () => {
   const { login } = useContext(ClientAuthContext);
   const navigate = useNavigate();
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
   const [credentials, setCredentials] = react.useState({
     email: "",
     phoneNumber: "",
@@ -24,9 +27,8 @@ const ClientLogin = () => {
     e.preventDefault();
 
     try {
+      setIsSubmitting(true)
       const response = await clientService.loginClient(credentials);
-
-      console.log("Login successful:", response);
 
       login(response.client, response.token);
 
@@ -35,6 +37,14 @@ const ClientLogin = () => {
       console.error("Login failed:", error);
     }
   };
+
+    if (isSubmitting) {
+  return (
+    <Box >
+      <isWaiting />
+    </Box>
+  );
+}
 
   return (
     <Box sx={{ borderRadius: 2, p: 4, "& .MuiInputLabel-root.Mui-focused": { color: "rgba(200, 200, 200, 0.5)", }, 
@@ -46,7 +56,7 @@ const ClientLogin = () => {
       <Divider sx={{ my: 2 }} />
       <Box>
         Or new here?{" "}
-        <Link style={styleLink} to="/account/singup">
+        <Link style={styleLink} to="/authanticate/singup">
           sign up
         </Link>
       </Box>

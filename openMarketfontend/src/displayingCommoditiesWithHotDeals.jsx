@@ -27,16 +27,26 @@ const DisplayingCommoditiesWithHotDeals = () => {
           p: 2,
         }}
       >
-        <Box sx={{ mt: 1 }}>
-          <Typography sx={{ fontWeight: 600, fontSize: 14, whiteSpace: 'nowrap' }}>
+        <Box
+          sx={{
+            //mt: 1,
+            width: "100%",
+            textAlign: "center",
+            }}
+        >
+          <Typography
+            sx={{ fontWeight: 600, fontSize: 14, whiteSpace: "nowrap" }}
+          >
             {" "}
             Featured products
           </Typography>
-          <Typography sx={{ fontSize: 11, whiteSpace: 'nowrap' }}>Handpicked products just for you</Typography>
+          <Typography sx={{ fontSize: 11, whiteSpace: "nowrap" }}>
+            Handpicked products just for you
+          </Typography>
         </Box>
         <DisplayingCommodities />
       </Box>
-      <Box sx={{ display: { xs: "none", md: "block"}, maxWidth: "30%", }}>
+      <Box sx={{ display: { xs: "none", md: "block" }, maxWidth: "30%" }}>
         <HotDealsOnLargeScreen />
       </Box>
     </Box>

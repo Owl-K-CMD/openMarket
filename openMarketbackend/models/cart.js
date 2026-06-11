@@ -8,6 +8,11 @@ const cartSchema = new mongoose.Schema({
   unitPrice: { type: Number, required: true }
 }, { timestamps: true });
 
+cartSchema.index({ commodity: 1 });
+cartSchema.index({ client: 1 });
+cartSchema.index({ vendor: 1 });
+cartSchema.index({ createdAt: -1 });
+
 cartSchema.set('toJSON', {
   transform: (doc, ret) => {
     ret.id = ret._id.toString()

@@ -1,7 +1,10 @@
 import React from "react";
+
 import Divider from "@mui/material/Divider";
 import FirstPageIcon from "@mui/icons-material/FirstPage";
-import { Box, Typography, Button } from "@mui/material";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import Button from "@mui/material/Button";
 import BarChartIcon from "@mui/icons-material/BarChart";
 import Inventory2Icon from "@mui/icons-material/Inventory2";
 import ShoppingCartIcon from "@mui/icons-material/ShoppingCart";
@@ -13,6 +16,7 @@ import Drawer from "@mui/material/Drawer";
 import ChatIcon from "@mui/icons-material/Chat";
 import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import Badge from "@mui/material/Badge";
+
 import { Link } from "react-router-dom";
 import { useContext } from "react";
 import { VendorAuthContext } from "../context/vendorAuthContext";
@@ -47,15 +51,11 @@ const SidePanel = () => {
         )}
       </Button>
       <Drawer
-        //variant="permanent"
         anchor="left"
         open={sidebarOpen}
         onClose={toggleSidebar}
         sx={{
-          //width: sidebarOpen ? 240 : { xs: 0, md: 70 },
-          //flexShrink: 0,
           "& .MuiDrawer-paper": {
-            //width: sidebarOpen ? 240 : { xs: 0, md: 70 },
             transition: "0.3s",
             overflowX: "hidden",
             justifyContent: "space-between",
@@ -105,8 +105,7 @@ const SidePanel = () => {
             }}
           >
             <Divider color="rgb(118, 185, 154)" size="2" />
-            <Link
-              to="/become-seller/"
+            <Link to="/become-seller/"
               style={LinkStyle}
               onClick={toggleSidebar}
             >
@@ -120,8 +119,7 @@ const SidePanel = () => {
               )}
             </Link>
 
-            <Link
-              to="/become-seller/messages"
+            <Link to="/become-seller/messages"
               style={LinkStyle}
               onClick={toggleSidebar}
             >
@@ -136,8 +134,7 @@ const SidePanel = () => {
               </Badge>
             </Link>
 
-            <Link
-              to="/become-seller/profile"
+            <Link to="/become-seller/vendor-profile"
               style={LinkStyle}
               onClick={toggleSidebar}
             >
@@ -150,8 +147,7 @@ const SidePanel = () => {
               )}
             </Link>
 
-            <Link
-              to="/become-seller/product"
+            <Link to="/become-seller/product"
               style={LinkStyle}
               onClick={toggleSidebar}
             >
@@ -164,8 +160,7 @@ const SidePanel = () => {
               )}
             </Link>
 
-            <Link
-              to="/become-seller/orders"
+            <Link to="/become-seller/orders"
               style={LinkStyle}
               onClick={toggleSidebar}
             >
@@ -183,7 +178,7 @@ const SidePanel = () => {
             </Link>
 
             <Link
-              to="become-seller/Analytics"
+              to="/become-seller/Analytics"
               style={LinkStyle}
               onClick={toggleSidebar}
             >
@@ -197,7 +192,7 @@ const SidePanel = () => {
             </Link>
 
             <Link
-              to="become-seller/customers"
+              to="/become-seller/customers"
               style={LinkStyle}
               onClick={toggleSidebar}
             >
@@ -212,7 +207,7 @@ const SidePanel = () => {
             </Link>
 
             <Link
-              to="become-seller/Wallet"
+              to="/become-seller/wallet"
               style={LinkStyle}
               onClick={toggleSidebar}
             >
@@ -258,7 +253,7 @@ const SidePanel = () => {
               alt="Vendor Profile"
               sx={{
                 width: 50,
-                /* height:100,*/ borderRadius: "30%",
+                borderRadius: "30%",
                 objectFit: "cover",
               }}
             />

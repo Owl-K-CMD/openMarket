@@ -1,7 +1,11 @@
 import React from 'react'
 import commoditiesService from '../services/commoditiesServices'
 import categoriesService from '../services/categoriesService'
-import { Box, Button, Typography, Grid, TextField } from '@mui/material'
+import Grid from '@mui/material/Grid'
+import Typography from '@mui/material/Typography'
+import Button from '@mui/material/Button'
+import Box from '@mui/material/Box'
+import TextField from '@mui/material/TextField'
 import { VendorAuthContext } from '../context/vendorAuthContext'
 
 const AddNewComodities = () => {
@@ -45,10 +49,7 @@ const handleCategoryChange = (e) => {
     categoryId
   }))
 
-  //const category = categories?.find(c => c.id === categoryId)
-  const category = categories.find(
-  c => String(c.id) === String(categoryId)
-)
+  const category = categories.find(c => String(c._id) === String(categoryId))
 
   if (category) {
     setCategoryAttributes(category.attributes)
@@ -147,7 +148,7 @@ setFormData((prev) => {
   <option>Select category</option>
             {categories && categories.length > 0 ? (
             categories.map(cat => (
-              <option key={cat.id} value={cat.id}>
+              <option key={cat._id} value={cat._id}>
                 {cat.name}
               </option>
             ))

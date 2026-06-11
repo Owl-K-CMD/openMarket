@@ -3,24 +3,32 @@ import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
 import Grid from "@mui/material/Grid";
+import Skeleton from "@mui/material/Skeleton";
 import { Link, Routes, Route } from "react-router-dom";
 import categoryService from "./services/categoriesService";
+import { useQuery } from "@tanstack/react-query";
 
 const CategoryCard = () => {
-  const [selectedCategory, setSelectedCategory] = React.useState(null);
-  const [categories, setCategories] = React.useState([]);
 
-  React.useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const data = await categoryService.getCategories();
-        setCategories(data);
-      } catch (error) {
-        console.error("Error fetching categories:", error);
-      }
-    };
-    fetchCategories();
-  }, []);
+  const fetchCategories = async () => {
+    try {
+      const data = await categoryService.getCategories();
+      return data;
+    } catch (error) {
+      console.error("Error fetching categories:", error);
+      throw new Error("Failed to fetch categories");
+    }
+  }
+
+  const { data: categories, isLoading, error } = useQuery({
+    queryKey: ["categories"],
+    queryFn: fetchCategories,
+    staleTime: 10 * 60 * 1000, // Cache for 10 minutes
+  });
+
+   if (error) {
+    return <Typography color= {error} sx={{ p: 4 }}>Failed to load categories. Please try again later.</Typography>;
+  }
 
   return (
     <Box sx={{ p: 4, display: {xs: 'none', md: 'block'} }}>
@@ -42,7 +50,51 @@ const CategoryCard = () => {
           },
         }}
       >
-        {categories.map((category) => (
+        {isLoading ? (
+  [1, 2, 3, 4, 5].map((item) => (
+              <Box
+      key={item}
+      sx={{
+        minWidth: { xs: 70, md: 300 },
+        flexShrink: 0,
+      }}
+    >
+      <Box
+        sx={{
+          position: "relative",
+          height: { xs: 100, md: 250 },
+          borderRadius: "16px",
+          overflow: "hidden",
+        }}
+      >
+        <Skeleton
+          variant="rectangular"
+          width="100%"
+          height="100%"
+        />
+
+        <Box
+          sx={{
+            position: "absolute",
+            bottom: 20,
+            left: 20,
+            width: "80%",
+          }}
+        >
+          <Skeleton width="60%" height={40} />
+          
+          <Skeleton
+            variant="rounded"
+            width={120}
+            height={36}
+            sx={{ mt: 1 }}
+          />
+        </Box>
+      </Box>
+    </Box>
+            ))
+        ) : (
+        categories.map((category) => (
           <Box
             key={category.name}
             sx={{
@@ -88,7 +140,7 @@ const CategoryCard = () => {
                   variant="contained"
                   size="small"
                   component={Link}
-                  to={`/category/${category.id}`}
+                  to={`/category/${category._id}`}
                   sx={{
                     backgroundColor: "white",
                     color: "black",
@@ -102,7 +154,7 @@ const CategoryCard = () => {
               </Box>
             </Box>
           </Box>
-        ))}
+        )))}
       </Box>
     </Box>
   );

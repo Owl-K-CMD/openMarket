@@ -1,13 +1,23 @@
 import axios from 'axios';
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/commodity`;
-//const API_URL = 'http://localhost:3000/api/commodity';
 
-
-const getCommodities = async () => {
+const getCommodities = async (
+  lastCommodityId = null,
+  limit = 20
+) => {
   try {
-    const response = await axios.get(API_URL);
-    return response.data;
+    const response = await axios.get(API_URL,{
+      params: {
+        lastCommodityId,
+        limit
+      }
+  });
+    return {
+      items: response.data.commodities,
+      nextCursor: response.data.nextCursor,
+      hasMore: response.data.hasMore,
+    };
   } catch (error) {
     console.error('Error fetching commodities:', error);
     throw error;
@@ -25,20 +35,47 @@ const getCommodityById = async (id) => {
   }
 };
 
-const getCommoditiesByVendor = async (vendorId) => {
+const getCommoditiesByVendor = async (
+  vendorId,
+  lastCommodityId = null,
+  limit = 20
+) => {
   try {
-    const response = await axios.get(`${API_URL}/vendor/${vendorId}`);
-    return response.data;
+    const response = await axios.get(`${API_URL}/vendor/${vendorId}`, {
+      params: {
+        lastCommodityId,
+        limit
+      }
+    });
+    return {
+      items: response.data.commodities,
+      nextCursor: response.data.nextCursor,
+      hasMore: response.data.hasMore,
+    };
   } catch (error) {
     console.error('Error fetching commodities by vendor:', error);
     throw error;
   }
 };
 
-const getCommoditiesByCategory = async (categoryId) => {
+const getCommoditiesByCategory = async (
+  categoryId,
+  lastCommodityId = null,
+  limit = 20
+) => {
   try {
-    const response = await axios.get(`${API_URL}/category/${categoryId}`);
-    return response.data;
+    const response = await axios.get(`${API_URL}/category/${categoryId}`, {
+      params: {
+        lastCommodityId,
+        limit
+      }
+    }
+    );
+    return {
+      items: response.data.commodities,
+      nextCursor: response.data.nextCursor,
+      hasMore: response.data.hasMore,
+    };
   } catch (error) {
     console.error('Error fetching commodities by category:', error);
     throw error;

@@ -2,8 +2,10 @@ const Commodities= require('../models/commodities');
 const express = require('express');
 const searchCommodityRouter = express.Router()
 const config = require('../utils/config');
+const { searchLimiter } = require('../middleware/rateLimiter')
 
-searchCommodityRouter.get('/search', async (req, res) => {
+
+searchCommodityRouter.get('/search',searchLimiter, async (req, res) => {
   try {
     const q = req.query.q
 

@@ -4,7 +4,13 @@
   "private": true,
   "scripts": {
     "start": "node ./bin/www",
-    "dev": "nodemon ./bin/www"
+    "dev": "nodemon ./bin/www",
+    "pm2:dev": "pm2 start ./bin/www --name openMarketBackend --watch",
+    "pm2:prod": "pm2 start ./bin/www --name openMarketBackend -i max",
+    "pm2:restart": "pm2 restart openMarketBackend",
+    "pm2:stop": "pm2 stop openMarketBackend",
+    "pm2:delete": "pm2 delete openMarketBackend",
+    "pm2:logs": "pm2 logs openMarketBackend"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1004.0",
@@ -14,11 +20,16 @@
     "debug": "~2.6.9",
     "dotenv": "^17.3.1",
     "express": "^4.22.1",
+    "express-rate-limit": "^8.5.2",
+    "flutterwave-node-v3": "^1.3.0",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.2.4",
     "morgan": "^1.10.1",
     "multer": "^2.1.1",
     "multer-s3": "^3.0.1",
+    "rate-limit-redis": "^5.0.0",
+    "redis": "^5.12.1",
+    "resend": "^6.12.4",
     "sharp": "^0.34.5",
     "socket.io": "^4.8.3"
   },

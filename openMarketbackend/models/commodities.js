@@ -25,6 +25,13 @@ const commoditySchema = new mongoose.Schema({
 }
 });
 
+//commoditySchema.index({ title: 'text', description: 'text' });
+commoditySchema.index({ vendor: 1 });
+commoditySchema.index({ categoryId: 1 });
+commoditySchema.index({ unitPrice: 1 });
+commoditySchema.index({ stock: 1 });
+commoditySchema.index({ createdAt: -1 });
+
 commoditySchema.set('toJSON', {
   transform: (doc, ret) => {
     ret.id = ret._id.toString()

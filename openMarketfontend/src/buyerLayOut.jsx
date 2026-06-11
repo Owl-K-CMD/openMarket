@@ -100,7 +100,7 @@ const handleSearchToggle = () => {
           element={<DisplayingCommodityWithCategoryCard />}
         />
         <Route path="/become-seller/*" element={<BecomeSellerHome />} />
-        <Route path="/account/*" element={<ClientAuth />} />
+        <Route path="/authanticate/*" element={<ClientAuth />} />
         <Route path="/cart" element={<DisplayingCart />} />
         <Route path="/track-order" element={<MyOrders />} />
         <Route

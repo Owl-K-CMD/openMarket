@@ -1,9 +1,13 @@
-import react from 'react';
-import { Box, Button, Typography } from '@mui/material';
-import { VendorAuthContext } from '../context/vendorAuthContext';
+import React from 'react';
+import { useParams } from 'react-router-dom'; 
+import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
+import Typography from '@mui/material/Typography';
+import { VendorAuthContext } from '../../context/vendorAuthContext';
 
 const Profile = () => {
-  const { vendor, logout } = react.useContext(VendorAuthContext)
+  const { vendor, logout } = React.useContext(VendorAuthContext)
+  const vendorId = useParams()
 
   return (
     <Box sx={{ p: 3, backgroundColor: 'rgb(13, 31, 26)', color: 'rgb(118, 185, 154)', borderRadius: 2 }}>

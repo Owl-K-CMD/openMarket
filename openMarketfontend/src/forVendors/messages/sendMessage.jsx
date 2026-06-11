@@ -27,10 +27,8 @@ const SendMessage = ({ receiver, commodityId, conversationId }) => {
 
     console.log("Sending message:", payload);
 
-    // Emit via socket
     socket.emit("sendMessage", payload);
 
-    // Reset unread count for this conversation
     setUnreadCounts((prev) => ({
       ...prev,
       [conversationId]: 0,

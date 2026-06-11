@@ -9,23 +9,26 @@ import AddToCartButton from "./cart/addToCart";
 import DisplayingCommodities from "./displayingCommodities";
 import DisplayingCommoditiesWithAttributes from "./DisplayingCommoditiesWithAttributes";
 
+import { useQuery } from "@tanstack/react-query";
+
 const Commodity = () => {
-  const [commodity, setCommodity] = React.useState(null);
   const { commodityId } = useParams();
 
-  React.useEffect(() => {
-    const fetchCommodity = async () => {
-      try {
-        const data = await commoditiesService.getCommodityById(commodityId);
-        setCommodity(data);
-      } catch (err) {
-        console.log("fetch commodity failed:", err);
-        alert("Fetch commodity failed, Try again later");
-      }
-    };
+const fetchedCommodity = async() => {
+  try {
+    const data = await commoditiesService.getCommodityById(commodityId);
+    return data;
+  } catch (err) {
+    console.log("fetch commodity failed:", err);
+    throw new Error("Fetch commodity failed, Try again later");
+  }
+};
 
-    fetchCommodity();
-  }, [commodityId]);
+const { data: commodity, isLoading, error } = useQuery({
+  queryKey: ["commodity", commodityId],
+  queryFn: fetchedCommodity,
+  staleTime: 5 * 60 * 1000,
+});
 
   if (!commodity) return <Typography>Loading...</Typography>;
 
@@ -129,7 +132,7 @@ const Commodity = () => {
       >
         Similar product{" "}
       </Typography>
-      <DisplayingCommodities />
+      <DisplayingCommodities category= {commodity.categoryId} />
     </Box>
   );
 };

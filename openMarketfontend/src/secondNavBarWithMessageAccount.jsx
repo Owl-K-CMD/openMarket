@@ -110,7 +110,7 @@ const SecondNavBarWithMessageAccount = ({ onSearchClick }) => {
           //justifyContent: "center",
         }}
       >
-        <Link style={LinkStyle} to="/account">
+        <Link style={LinkStyle} to="/authanticate/">
           {client ? <ClientProfilePicture /> : <AccountCircleIcon />}
           <Typography sx={{ display: { xs: "none", md: "block" } }}>
             Account

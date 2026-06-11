@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 const API_URL = `${import.meta.env.VITE_API_URL}/api/cart`
+const API_URL_CHECKOUT = `${import.meta.env.VITE_API_URL}/api/checkout`
 
 const getCartByClient = async(client) => {
   try{
@@ -38,10 +39,8 @@ const addToCart = async (cartData) => {
   }
 };
 
-const checkout = async (clientId) => {
-  const response = await axios.post(`${API_URL}/checkout`, {
-    clientId
-  });
+const checkout = async (payload) => {
+  const response = await axios.post(`${API_URL_CHECKOUT}/checkout`, payload);
   return response.data;
 };
 
