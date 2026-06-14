@@ -11,13 +11,7 @@ import IsWaiting from "../../isWaiting";
 
 import vendorService from '../../services/vendorService'
 
-import {
-    ValidateAddress,
-    ValidateEmail,
-    ValidateName,
-    ValidatePassword,
-    ValidatePhoneNumber,
-    ValidateProfilePicture,
+import { ValidateAddress, ValidateEmail, ValidateName, ValidatePassword, ValidatePhoneNumber, ValidateProfilePicture,
     } from '../../utils/registrationValidation'
 
 const CreateVendors = () => {
@@ -77,6 +71,7 @@ const CreateVendors = () => {
     try {
       setIsSubmitting (true)
       const response = await vendorService.addVendor(data)
+      navigate("/become-seller/mail-to")
     } catch (error) {
       console.error('Error creating vendor:', error)
       if (error.response) {

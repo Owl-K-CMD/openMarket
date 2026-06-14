@@ -24,7 +24,7 @@ const DisplayingCart = () => {
       setCartData(data);
       console.log('Cart item :', data)
       } else {
-        navigate('/account/');
+        navigate('/authanticate/');
       }
 
     } catch (err) {

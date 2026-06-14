@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { Link } from "react-router-dom";
 import clientService from "../services/clientAuthServices";
-import react from "react";
+import React from "react";
 import Button from "@mui/material/Button";
 import Box from "@mui/material/Box";
 import TextField from "@mui/material/TextField";
@@ -17,7 +17,7 @@ const ClientLogin = () => {
   const { login } = useContext(ClientAuthContext);
   const navigate = useNavigate();
   const [isSubmitting, setIsSubmitting] = React.useState(false)
-  const [credentials, setCredentials] = react.useState({
+  const [credentials, setCredentials] = React.useState({
     email: "",
     phoneNumber: "",
     password: "",
@@ -29,19 +29,33 @@ const ClientLogin = () => {
     try {
       setIsSubmitting(true)
       const response = await clientService.loginClient(credentials);
-
+      
       login(response.client, response.token);
+
 
       navigate("/");
     } catch (error) {
-      console.error("Login failed:", error);
+      if(
+        error.response?.status === 403 &&
+        error.response?.data?.error?.includes("Email not verified")
+      ) {
+        navigate("/authanticate/mail-to", {
+        state: {
+          email: credentials.email,
+        },
+      })
+      return;
+      }
+      console.error("Login fail:", error)
+    } finally {
+      setIsSubmitting(false)
     }
   };
 
     if (isSubmitting) {
   return (
     <Box >
-      <isWaiting />
+      <IsWaiting />
     </Box>
   );
 }

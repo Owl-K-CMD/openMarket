@@ -12,7 +12,7 @@ const AddToCartButton = ({ commodityId, unitPrice }) => {
   const handleAddToCart = async () => {
     try {
       if (!client) {
-        navigate('/account/');
+        navigate('/authanticate/');
         return;
       }
 

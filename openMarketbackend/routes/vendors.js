@@ -188,12 +188,19 @@ vendorRouter.post('/login', loginLimiter, async (req, res) => {
     }
         if (!vendor.emailVerified) {
       console.warn(`Login attempt with unverified email: ${email}`);
-      return res
-        .status(400)
-        .json({
-          error: "Email not verified. Please check your inbox.",
-          success: false,
-        });
+
+            const verificationToken = crypto.randomBytes(32).toString("hex");
+            const hashedVerificationToken = await crypto.createHash("sha256").update(verificationToken).digest("hex");
+      
+            vendor.verificationToken = hashedVerificationToken;
+            await vendor.save();
+      
+            const verificationLink = `${config.FRONTEND_URL}/become-seller/verify-email/${verificationToken}`;
+      
+            await sendVerificationEmail(email, verificationLink);
+      
+            console.log("Verification email sent:", email);
+            return res.status(403).json({error: "Email not verified. Please check your inbox.", success: false, });
     }
 
     const vendorForToken = {

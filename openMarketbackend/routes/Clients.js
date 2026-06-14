@@ -7,11 +7,7 @@ const crypto = require("crypto");
 const jwt = require("jsonwebtoken");
 const upload = require("../middleware/upload");
 const uploadToS3 = require("../utils/uploadTos3");
-const {
-  loginLimiter,
-  signUpLimiter,
-  getClientLimiter,
-} = require("../middleware/rateLimiter");
+const {loginLimiter, signUpLimiter, getClientLimiter} = require("../middleware/rateLimiter");
 const { sendVerificationEmail } = require("../services/emailServices");
 
 const getClientQuery = (filters = {}, lastClientId) => {
@@ -33,7 +29,7 @@ clientsRouter.get("/", getClientLimiter, async (req, res) => {
     const client = await Client.find(getClientQuery({}, lastClientId))
       .limit(limit)
       .sort({ _id: -1 })
-      .select("name email phoneNumber address profilePicture emailVerified")
+      .select("name email phoneNumber address profilePicture emailVerified verificationToken")
       .lean();
     res.json(client);
   } catch (error) {
@@ -44,10 +40,13 @@ clientsRouter.get("/", getClientLimiter, async (req, res) => {
 clientsRouter.get("/verify-email/:token", getClientLimiter, async (req, res) => {
     try {
 
+      console.log("RAW token:", req.params.token);
       const hashedToken = crypto.createHash("sha256").update(req.params.token).digest("hex");
 
+console.log("Hashed token:", hashedToken);
       const client = await Client.findOne({ verificationToken: hashedToken });
       
+console.log("Client found:", client);
       if (!client) {
         return res.status(400).json({ error: "Invalid verification token.", success: false });
       }
@@ -103,10 +102,7 @@ clientsRouter.post( "/signup", signUpLimiter, upload.single("profilePicture"), a
       const fileUrl = await uploadToS3(req.file);
 
       const verificationToken = crypto.randomBytes(32).toString("hex");
-      const hashedVerificationToken = await crypto
-        .createHash("sha256")
-        .update(verificationToken)
-        .digest("hex");
+      const hashedVerificationToken = await crypto.createHash("sha256").update(verificationToken).digest("hex");
 
       const client = new Client({
         name,
@@ -120,13 +116,7 @@ clientsRouter.post( "/signup", signUpLimiter, upload.single("profilePicture"), a
       });
 
       const savedClient = await client.save();
-      
-      console.log("FRONTEND URL:", config.FRONTEND_URL);
       const verificationLink = `${config.FRONTEND_URL}/authanticate/verify-email/${verificationToken}`;
-
-      console.log("FRONTEND URL:", config.FRONTEND_URL);
-      console.log("verification Link:", verificationLink);
-      console.log("About to send verification email");
 
       await sendVerificationEmail(email, verificationLink);
 
@@ -168,12 +158,10 @@ clientsRouter.post("/login", loginLimiter, async (req, res) => {
     }
 
     const client = await Client.findOne({ email })
-      .select(
-        "email name password phoneNumber profilePicture emailVerified _id verificationToken",
-      )
-      .lean();
+      .select( "email name password phoneNumber profilePicture emailVerified _id verificationToken",  )
+      //.lean();
     if (!client) {
-      return res.status(400).json({ error: "Incorrect data." });
+      return res.status(403).json({ error: "Incorrect data." });
     }
 
     if (client.phoneNumber !== phoneNumber) {
@@ -187,12 +175,18 @@ clientsRouter.post("/login", loginLimiter, async (req, res) => {
 
     if (!client.emailVerified) {
       console.warn(`Login attempt with unverified email: ${email}`);
-      return res
-        .status(400)
-        .json({
-          error: "Email not verified. Please check your inbox.",
-          success: false,
-        });
+      const verificationToken = crypto.randomBytes(32).toString("hex");
+      const hashedVerificationToken = await crypto.createHash("sha256").update(verificationToken).digest("hex");
+
+      client.verificationToken = hashedVerificationToken;
+      await client.save();
+
+      const verificationLink = `${config.FRONTEND_URL}/authanticate/verify-email/${verificationToken}`;
+
+      await sendVerificationEmail(email, verificationLink);
+
+      console.log("Verification email sent:", email);
+      return res.status(403).json({error: "Email not verified. Please check your inbox.", success: false, });
     }
 
     const clientForToken = {
@@ -207,8 +201,6 @@ clientsRouter.post("/login", loginLimiter, async (req, res) => {
     const refreshToken = jwt.sign(clientForToken, config.JWT_SECRET_REFRESH, {
       expiresIn: "7d",
     });
-
-    //await sendVerificationEmail(email, client.verificationToken);
 
     res.json({
       message: "Login successful",

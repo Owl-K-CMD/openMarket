@@ -2,7 +2,7 @@ import {useContext} from "react";
 import vendorService from "../../services/vendorService";
 import { styleLink } from "../../clients/clientAuth";
 import { Link } from "react-router-dom";
-import react from "react";
+import React from "react";
 import TextField from "@mui/material/TextField";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -18,7 +18,7 @@ const VendorLogin = () => {
   const { login } = useContext(VendorAuthContext);
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const navigate = useNavigate();
-  const [credentials, setCredentials] = react.useState({
+  const [credentials, setCredentials] = React.useState({
     email: '',
     phoneNumber: '',
     password: ''
@@ -37,6 +37,18 @@ const VendorLogin = () => {
 
   } catch (error) {
     console.error("Login failed:", error);
+    if(
+        error.response?.status === 403 &&
+        error.response?.data?.error?.includes("Email not verified")
+      ) {
+        navigate("/become-seller/mail-to", {
+        state: {
+          email: credentials.email,
+        },
+      })
+      return;
+      }
+      console.error("Login fail:", error)
   } finally {
     setIsSubmitting(false)
   }

@@ -2,7 +2,6 @@ import React from "react";
 import { useLocation, Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useDebounce } from "use-debounce";
-//import { useMemo } from "react-router-dom";
 
 import Box from "@mui/material/Box";
 import Grid from "@mui/material/Grid";
@@ -77,8 +76,6 @@ const DisplayingCommodities = () => {
     refetchOnWindowFocus: false
   });
 
-  //const commodities = data?.items || data || [];
-  //const commodities = data?.pages.flatMap((page) => page.items) || [];
   const commodities = React.useMemo(
   () => data?.pages?.flatMap((page) => page.items) || [],
   [data]
@@ -96,7 +93,7 @@ const DisplayingCommodities = () => {
     const index = {};
 
     commodities.forEach((commodities) => {
-      index[commodities._id] = 0;
+      index[commodities?._id] = 0;
     });
 
     setCurrentImageIndex(index);
@@ -134,10 +131,10 @@ const DisplayingCommodities = () => {
           ))
         : Array.isArray(commodities) &&
           commodities.map((commodity) => {
-            const images = commodity.images || [];
-            const currentIndex = currentImageIndex[commodity._id] || 0;
+            const images = commodity?.images || [];
+            const currentIndex = currentImageIndex[commodity?._id] || 0;
             return (
-              <Grid key={commodity._id} size={{ lg: 4, md: 6, xs: 6 }}>
+              <Grid key={commodity?._id} size={{ lg: 4, md: 6, xs: 6 }}>
                 <Box
                   sx={{
                     borderRadius: 3,
@@ -148,13 +145,13 @@ const DisplayingCommodities = () => {
                   }}
                 >
                   <Link
-                    to={`/commodity/${commodity._id}`}
+                    to={`/commodity/${commodity?._id}`}
                     style={{ textDecoration: "none", color: "black" }}
                   >
                     <Box sx={{}}>
                       <MakeWishList
-                        commodityId={commodity._id}
-                        vendorId={commodity.vendor.id}
+                        commodityId={commodity?._id}
+                        vendorId={commodity?.vendor?._id}
                       />
                       {images.length > 0 && (
                         <>
@@ -244,19 +241,19 @@ const DisplayingCommodities = () => {
                         backgroundColor: "rgba(200, 200, 200, 0.2)",
                       }}
                     >
-                      {commodity.title}
+                      {commodity?.title}
                     </Typography>
                   
                     <Box sx={{ display: "flex", gap: 2, alignItems: "center" }}>
-                      {commodity.discountedPrice != commodity.unitPrice &&
-                      commodity.discountedPrice ? (
+                      {commodity?.discountedPrice != commodity?.unitPrice &&
+                      commodity?.discountedPrice ? (
                         <>
                           <Typography
                             variant="body2"
                             color="textSecondary"
                             sx={{ textDecoration: "line-through" }}
                           >
-                            ${commodity.unitPrice.toFixed(2).toLocaleString() || "Not specified"}
+                            ${commodity?.unitPrice.toFixed(2).toLocaleString() || "Not specified"}
                           </Typography>
                           <Typography
                             variant="body1"
@@ -288,7 +285,7 @@ const DisplayingCommodities = () => {
                             fontSize: 16,
                           }}
                         >
-                          ${commodity.unitPrice || "Not specified"}
+                          ${commodity?.unitPrice || "Not specified"}
                         </Typography>
                       )}
                     </Box>
@@ -304,11 +301,8 @@ const DisplayingCommodities = () => {
                       pl: { xs: 0, md: 2 },
                     }}
                   >
-                    <AddToCartButton
-                      commodityId={commodity.id}
-                      price={commodity.unitPrice}
-                    />
-                    <Link to={`/chat/${commodity.id}`}>
+                    <AddToCartButton  commodityId={commodity?._id} price={commodity?.unitPrice} />
+                    <Link to={`/chat/${commodity?._id}`}>
                       <Button
                         variant="contained"
                         sx={addToCartContactDetailStyle}

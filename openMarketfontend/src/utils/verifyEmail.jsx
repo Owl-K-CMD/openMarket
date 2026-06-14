@@ -24,7 +24,7 @@ const VerifyEmail = ({ type }) => {
         if(type === "client"){
         const response = await clientService.verifyEmail(token);
         clientLogin(response.client, response.token, response.refreshToken);
-        navigate("authanticate")
+        navigate("/authanticate")
         console.log("client's email verified", response)
         } 
 
@@ -36,6 +36,10 @@ const VerifyEmail = ({ type }) => {
 
       } catch (error) {
         console.error('Email verification failed:', error);
+          if (error.response) {
+    console.log("Status:", error.response.status);
+    console.log("Data:", error.response.data);
+  }
       }
     };
 
